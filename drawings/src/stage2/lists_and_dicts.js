@@ -16,5 +16,6 @@ text('[',1070,300,60,'start'); text(']',1070,965,60,'start');
 ell(720,627,110,90,{strokeWidth:2.4});
 arrow([[765,665],[900,735],[1095,690]],{stroke:BLUE});
 text('one cell',945,800,44,'middle',BLUE);
-text('one row',450,985,46); text('one dictionary',1430,1040,46);
+text('one row',950,600,46);
+text('one',1830,620,46); text('dictionary',1830,672,46);
 signature();

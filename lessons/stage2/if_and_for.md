@@ -49,23 +49,40 @@ not pending
 A line with `if`, `elif`, `else` or `for` ends with a colon. The lines under it that are **indented** by four spaces belong to it. They are its **block**. The first line that is not indented ends the block.
 
 ```python
-for city in ["Hue", "Hanoi"]:
-    print("city:", city)
-    print("  inside the loop")
-print("after the loop")
+nights = 10
+if nights >= 7:
+    print("long stay")
+    print("  inside the block")
+print("after the block")
 ```
 
 ```text
-city: Hue
-  inside the loop
-city: Hanoi
-  inside the loop
-after the loop
+long stay
+  inside the block
+after the block
 ```
+
+With `nights = 2`, only `after the block` is printed.
 
 ## Loops
 
 `for city in ["Hue", "Hanoi"]:` runs the block once for each item. On each turn the name `city` holds the next item. With a list of dictionaries, `for booking in bookings:` gives you one row on each turn.
+
+```python
+bookings = [
+    {"booking_id": "B0001", "city": "Hoi An"},
+    {"booking_id": "B0002", "city": "Sa Pa"},
+]
+for booking in bookings:
+    print(booking["city"])
+print("done")
+```
+
+```text
+Hoi An
+Sa Pa
+done
+```
 
 ## The running total
 

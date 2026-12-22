@@ -45,19 +45,31 @@ not pending
 </code></pre>
 <h2>Indentation is the block</h2>
 <p>A line with <code>if</code>, <code>elif</code>, <code>else</code> or <code>for</code> ends with a colon. The lines under it that are <strong>indented</strong> by four spaces belong to it. They are its <strong>block</strong>. The first line that is not indented ends the block.</p>
-<pre><code class="language-python">for city in [&quot;Hue&quot;, &quot;Hanoi&quot;]:
-    print(&quot;city:&quot;, city)
-    print(&quot;  inside the loop&quot;)
-print(&quot;after the loop&quot;)
+<pre><code class="language-python">nights = 10
+if nights &gt;= 7:
+    print(&quot;long stay&quot;)
+    print(&quot;  inside the block&quot;)
+print(&quot;after the block&quot;)
 </code></pre>
-<pre><code class="language-text">city: Hue
-  inside the loop
-city: Hanoi
-  inside the loop
-after the loop
+<pre><code class="language-text">long stay
+  inside the block
+after the block
 </code></pre>
+<p>With <code>nights = 2</code>, only <code>after the block</code> is printed.</p>
 <h2>Loops</h2>
 <p><code>for city in ["Hue", "Hanoi"]:</code> runs the block once for each item. On each turn the name <code>city</code> holds the next item. With a list of dictionaries, <code>for booking in bookings:</code> gives you one row on each turn.</p>
+<pre><code class="language-python">bookings = [
+    {&quot;booking_id&quot;: &quot;B0001&quot;, &quot;city&quot;: &quot;Hoi An&quot;},
+    {&quot;booking_id&quot;: &quot;B0002&quot;, &quot;city&quot;: &quot;Sa Pa&quot;},
+]
+for booking in bookings:
+    print(booking[&quot;city&quot;])
+print(&quot;done&quot;)
+</code></pre>
+<pre><code class="language-text">Hoi An
+Sa Pa
+done
+</code></pre>
 <h2>The running total</h2>
 <p>To add up values, set a total to 0 <strong>before</strong> the loop and add to it inside the loop. To count rows per group, keep a dictionary and use <code>get</code> with the default 0. This is <code>SUM</code> with <code>WHERE</code>, and <code>COUNT(*)</code> with <code>GROUP BY</code>, written out by hand.</p>
 <pre><code class="language-python">bookings = [
