@@ -160,6 +160,7 @@ with duckdb.connect() as con:
 <p>A real load replaces only one month. In DuckDB, <code>strftime(check_in, '%Y-%m')</code> turns the date 2026-03-09 into the text <code>2026-03</code>, so you can put it in <code>WHERE</code>.</p>
 <h2>Where next</h2>
 <p>The last exercise joins it all: an API, a check, a transaction and a script. It is a small version of what a data engineer builds with dlt, dbt and Airflow.</p>
+<p>After that exercise, learn Docker. Then take a tool course, such as <a href="https://github.com/marks-mentorships/learn_snowflake">learn_snowflake</a> or <a href="https://github.com/marks-mentorships/learn_ai_agents">learn_ai_agents</a>. Finish with a capstone project of your own.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Forgetting <code>required=True</code>.</strong> A <code>--month</code> that is left out is then <code>None</code>.</li>

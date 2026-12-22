@@ -67,7 +67,7 @@ questions:
       d: "`df.loc[df[\"nights\"] == 1].loc[:, \"amount_vnd\"] = 0`"
     answer: a
     explanation: |
-      `.loc[rows, "column"]` names rows and column in one step. Option b and option d change a temporary copy, because they work in two steps. Option c changes every row.
+      `.loc[rows, "column"]` names rows and column in one step. Code that selects the rows and then the column in two steps changes a temporary copy. Without the row condition, every row changes.
     related_item: change_with_loc
 
   - id: stage5_06

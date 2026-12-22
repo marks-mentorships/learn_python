@@ -210,6 +210,8 @@ A real load replaces only one month. In DuckDB, `strftime(check_in, '%Y-%m')` tu
 
 The last exercise joins it all: an API, a check, a transaction and a script. It is a small version of what a data engineer builds with dlt, dbt and Airflow.
 
+After that exercise, learn Docker. Then take a tool course, such as [learn_snowflake](https://github.com/marks-mentorships/learn_snowflake) or [learn_ai_agents](https://github.com/marks-mentorships/learn_ai_agents). Finish with a capstone project of your own.
+
 ## Common mistakes
 
 - **Forgetting `required=True`.** A `--month` that is left out is then `None`.

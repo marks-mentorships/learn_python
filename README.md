@@ -57,7 +57,7 @@ The course remembers where you stopped. `python-learn doctor` checks that your c
 
 ## How it works
 
-The course runs in one terminal tab. Open a second tab for your own commands (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**). In that tab, run `cd ~/learn_python` and `source .venv/bin/activate` too.
+The course runs in one terminal tab. To use a key, type it and press **Enter**. Open a second tab for your own commands (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**). In that tab, run `cd ~/learn_python` and `source .venv/bin/activate` too.
 
 - **Lessons**: press `l` to open the page in your browser. Read it, then press `n`.
 - **Exercises**: open the file in your editor and read the task at the top. Change the parts marked `TODO`, save, and run the file in your second tab. Press `v` in the course tab to check it.
@@ -66,7 +66,7 @@ The course runs in one terminal tab. Open a second tab for your own commands (Ma
 | --- | --- |
 | `l` | Open the lesson |
 | `v` | Check your work |
-| `h` | Show hints |
+| `h` | Show all three hints. Read one at a time |
 | `n` / `p` | Next / previous item |
 | `s` | Skip this exercise |
 | `x` | Put the exercise file back to its start |
@@ -78,13 +78,14 @@ The course runs in one terminal tab. Open a second tab for your own commands (Ma
 | --- | --- |
 | `python-learn list` | Shows every item and your progress |
 | `python-learn quiz` | Asks the quiz questions |
-| `python-learn reset` | Deletes your progress and puts every exercise file back |
+| `python-learn reset` | Asks first, then deletes your progress and puts every exercise file back |
+| `python-learn certificate` | Makes a certificate page when every exercise is done |
 
 Stages 7 and 8 use a practice API that runs on your own computer. Open a third tab, go to the course folder, activate the environment as above, and run `python tools/stub_api.py`. Leave it running.
 
 ## Curriculum
 
-9 stages, 21 lessons and 37 exercises, with a short quiz after each stage.
+9 stages, 21 lessons and 37 exercises, with a short quiz after each stage (72 questions in all).
 
 | Stage | Topics | Lessons | Exercises |
 | --- | --- | --- | --- |

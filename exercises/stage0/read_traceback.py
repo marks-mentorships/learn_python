@@ -4,8 +4,9 @@ This script should print:
 
     Booking B0001: 3 nights, 2550000 VND
 
-It has two mistakes. Run it, read the LAST line of the error, then look at the
-line number just above it. Fix that line and run it again. A new error means progress.
+It has two mistakes. Run it, read the LAST line of the error, then find the line
+number in the nearest `File` line above it. Fix that line and run it again.
+A new error means progress.
 
 Keep the first three lines as they are.
 

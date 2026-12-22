@@ -6,13 +6,11 @@ questions:
     prompt: |
       What does this code print?
 
-      ```python
-      def double(x):
-          print(x * 2)
+          def double(x):
+              print(x * 2)
 
-      result = double(4)
-      print(result)
-      ```
+          result = double(4)
+          print(result)
     options:
       a: "`8` and then `None`"
       b: "`8` and then `8`"
@@ -43,12 +41,10 @@ questions:
     prompt: |
       What does this code print?
 
-      ```python
-      def stay_cost(price, nights, fee=100):
-          return price * nights + fee
+          def stay_cost(price, nights, fee=100):
+              return price * nights + fee
 
-      print(stay_cost(10, 2), stay_cost(10, 2, fee=0))
-      ```
+          print(stay_cost(10, 2), stay_cost(10, 2, fee=0))
     options:
       a: "`20 20`"
       b: "`120 120`"
@@ -79,10 +75,8 @@ questions:
     prompt: |
       What does this code print?
 
-      ```python
-      nights = [2, 7, 10, 3]
-      print([n * 10 for n in nights if n >= 7])
-      ```
+          nights = [2, 7, 10, 3]
+          print([n * 10 for n in nights if n >= 7])
     options:
       a: "`[20, 70, 100, 30]`"
       b: "`[70, 100]`"
@@ -99,10 +93,8 @@ questions:
     prompt: |
       What does this code print?
 
-      ```python
-      cities = ["Hue", "Hanoi", "Hue"]
-      print(sorted(set(cities)))
-      ```
+          cities = ["Hue", "Hanoi", "Hue"]
+          print(sorted(set(cities)))
     options:
       a: "`['Hue', 'Hanoi', 'Hue']`"
       b: "`['Hanoi', 'Hue', 'Hue']`"

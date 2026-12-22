@@ -520,7 +520,7 @@ Quiz topics (`quiz/stage0.yaml`, 8 questions): what `python file.py` does; what 
 2. *One computer, many Pythons.* `which python` shows the one this tab uses. `python --version` shows its version.
 3. *The virtual environment.* `.venv/` holds a Python and the packages of one project. `uv sync` made it. `source .venv/bin/activate` puts `.venv/bin` first on PATH, for this tab only, and adds `(python-learn)` to the prompt. `deactivate` undoes it.
 4. *Packages.* `uv sync` read this course's `pyproject.toml` and `uv.lock`, made `.venv/` and installed pandas, DuckDB, requests and pytest. Stage 8 shows how to start a project like this yourself.
-5. *When a script stops.* Python prints a traceback. Read the **last** line first: the kind of error and a reason. Then the line above it, with the file and the line number. Show one of each: `NameError` (a name that does not exist, often a typo), `TypeError` (`"a" + 1`: `can only concatenate str (not "int") to str`), and `SyntaxError` (Python cannot read the file, so not even the first line runs).
+5. *When a script stops.* Python prints a traceback. Read the **last** line first: the kind of error and a reason. Then look up for the nearest line that starts with `File`: it has the file and the line number. Show one of each: `NameError` (a name that does not exist, often a typo), `TypeError` (`"a" + 1`: `can only concatenate str (not "int") to str`), and `SyntaxError` (Python cannot read the file, so not even the first line runs).
 6. *Common mistakes.* `ModuleNotFoundError: No module named 'pandas'` almost always means the environment is not active. Installing into the system Python. Naming your own file `pandas.py` or `csv.py`: Python then imports your file instead of the library.
 
 **Diagram:** PATH searched left to right. With the environment active, `~/learn_python/.venv/bin` comes first and holds `python` with pandas, DuckDB, requests and pytest next to it. The system Python sits further right, without them.
@@ -697,8 +697,9 @@ This script should print:
 
     Booking B0001: 3 nights, 2550000 VND
 
-It has two mistakes. Run it, read the LAST line of the error, then look at the
-line number just above it. Fix that line and run it again. A new error means progress.
+It has two mistakes. Run it, read the LAST line of the error, then find the line
+number in the nearest `File` line above it. Fix that line and run it again.
+A new error means progress.
 
 Keep the first three lines as they are.
 
@@ -755,7 +756,7 @@ def test_works_for_another_booking():
 **Pass or fail:** the script exits with code 0, prints the line, and prints the right line again when the check changes the three input lines. **The untouched scaffold fails** with `NameError: name 'nigths' is not defined`.
 
 **Hints:**
-1. The last line of the error says what went wrong. The line above it shows where. For a misspelled name, Python even suggests the right one.
+1. The last line of the error says what went wrong. The nearest line above it that starts with `File` gives the line number. For a misspelled name, Python even suggests the right one.
 2. After the first fix you get `TypeError: can only concatenate str (not "int") to str`. `+` joins text with text only. `total` is a number.
 3. Use `int(nights)` in the `total` line. In the `print` line, change `total` to `str(total)`.
 
@@ -1094,7 +1095,7 @@ Quiz topics (8): the index of the first and last item; what `items[-3:]` returns
 ```python
 bookings = [
     {"booking_id": "B0001", "city": "Hoi An", "nights": 3},
-    {"booking_id": "B0002", "city": "Hue", "nights": 10},
+    {"booking_id": "B0002", "city": "Sa Pa", "nights": 10},
 ]
 print(len(bookings), bookings[-1]["city"])
 bookings[0]["status"] = "confirmed"
@@ -1105,7 +1106,7 @@ print(bookings[1].get("status", "unknown"))
 Output:
 
 ```text
-2 Hue
+2 Sa Pa
 {'booking_id': 'B0001', 'city': 'Hoi An', 'nights': 3, 'status': 'confirmed'}
 unknown
 ```
@@ -1685,7 +1686,7 @@ def test_missing_values_and_real_ones():
 **Goal:** the learner can filter, transform and sort rows in one readable line.
 
 **Sections:**
-1. *From loop to comprehension.* Show a four-line loop that builds a list, then `[b["booking_id"] for b in bookings if b["nights"] > 3]`. Read it as: this value, for each row, if the condition holds. It matches SQL's `SELECT ... FROM ... WHERE ...`.
+1. *From loop to comprehension.* Show a four-line loop that builds a list, then `[b["booking_id"] for b in bookings if b["nights"] > 3]`, on a few rows that have `nights`. Read it as: this value, for each row, if the condition holds. It matches SQL's `SELECT ... FROM ... WHERE ...`.
 2. *Dictionary comprehension.* `{b["booking_id"]: b["amount_vnd"] for b in bookings}` for lookups by id.
 3. *Sets.* `{b["city"] for b in bookings}` keeps each value once, in no fixed order. Use `sorted(...)` to get a list in order.
 4. *Sorting rows.* `sorted(rows, key=lambda b: b["amount_vnd"], reverse=True)`. `key` is a small function that says what to sort by. `sorted` returns a new list. `rows.sort()` changes the list and returns `None`.
@@ -2040,7 +2041,7 @@ Quiz topics (8): what `with open(...)` guarantees; mode `"w"` on a file that exi
 6. *JSON.* `json.load(f)` turns objects into dictionaries and arrays into lists, at any depth: `review["guest"]["country"]`. `json.dump(data, f, ensure_ascii=False, indent=2)` writes them.
 7. *Common mistakes.* Opening with `"w"` to read, which empties the file. Splitting CSV lines on commas: `"6,500,000"` is one value.
 
-**Diagram:** the same booking in three forms: a CSV line, a JSON object, and the Python dictionary both become. The CSV side marks `"3"` as text, the JSON side marks `3` as a number.
+**Diagram:** the same booking in three forms: a CSV line, a JSON object, and the Python dictionary each one becomes. CSV gives the text `'3'`, JSON gives the number `3`.
 
 **Worked example:** run from the course folder.
 
@@ -2410,7 +2411,7 @@ def test_save_all_reviews(tmp_path):
 5. *Raise your own.* `raise ValueError(f"missing columns: {names}")` stops the caller with a sentence that says what to fix.
 6. *Common errors.* A small table: `ValueError`, `KeyError`, `TypeError`, `FileNotFoundError`, `IndexError`, each with one line that causes it.
 
-**Diagram:** four rows enter a `try int(...)` box. Three come out as good rows. The one with `""` drops into a `bad rows (1)` tray with its reason. A second row with a missing key goes past the tray and stops the script.
+**Diagram:** five rows enter a `try int(...)` box. Three come out as good rows. The one with `""` drops into a `bad rows (1)` tray with its reason. A second row with a missing key goes past the tray and stops the script.
 
 **Worked example:**
 
@@ -3249,8 +3250,9 @@ Quiz topics (8): what DuckDB needs to run (no server); how DuckDB can read a Dat
 3. *Query a DataFrame.* Use the name of the Python variable as the table name: `FROM bookings`.
 4. *Get the result.* `.fetchall()` gives a list of tuples, `.df()` a DataFrame, `print(...)` a small table. In DuckDB 2.0 the result of `duckdb.sql` has no `.fetchone()`: use `.fetchall()[0]`.
 5. *Pass values with parameters.* `duckdb.sql("... WHERE city = $city", params={"city": city})`. An f-string breaks on `O'Hara`, and lets a stranger's text change your query. This is called SQL injection.
-6. *Types on the way back.* `SUM` of whole numbers comes back as a decimal column in `.df()`. Write `SUM(amount_vnd)::BIGINT` to keep whole numbers.
+6. *Types on the way back.* `SUM` of whole numbers comes back as `float64` in `.df()`. Write `SUM(amount_vnd)::BIGINT` to keep whole numbers.
 7. *SQL or pandas?* SQL for joins and totals. pandas for steps that need Python. Mixing them is normal.
+8. *Common mistakes.* A list of them at the end of the page.
 
 **Diagram:** one Python script in the middle with DuckDB inside it. Arrows go in from a CSV file, a Parquet file and a DataFrame. Arrows go out to a list of tuples, a DataFrame and a file.
 
@@ -3994,7 +3996,7 @@ import requests
 
 page, sizes = 1, []
 while page is not None:
-    answer = requests.get("http://127.0.0.1:8642/bookings", params={"page": page, "per_page": 100, "month": "2026-03"}, timeout=10).json()
+    answer = requests.get("http://127.0.0.1:8642/bookings", params={"page": page, "per_page": 50, "month": "2026-03"}, timeout=10).json()
     sizes.append(len(answer["bookings"]))
     page = answer["next_page"]
 print(sizes, answer["total"])
@@ -4004,7 +4006,7 @@ print([1 * 2 ** attempt for attempt in range(4)])
 Output:
 
 ```text
-[99] 99
+[50, 49] 99
 [1, 2, 4, 8]
 ```
 
@@ -4549,11 +4551,11 @@ def test_locked_version():
 **Sections:**
 1. *Arguments.* `argparse` reads what stands after the file name. `parser.add_argument("csv_path")` is required, `parser.add_argument("--month", required=True)` has a name. `--help` comes for free.
 2. *A `main` function.* `def main(argv=None):` with `parser.parse_args(argv)`. A test can call `main(["data/bookings.csv", "--month", "2026-03"])`.
-3. *Exit codes.* 0 means it worked, anything else means it failed. `sys.exit(main())` passes on what `main` returns. A scheduler such as cron or Airflow looks at this number. `echo $?` shows it.
+3. *Exit codes.* 0 means it worked, anything else means it failed. `sys.exit(main())` passes on what `main` returns. A scheduler such as Airflow looks at this number. `echo $?` shows it.
 4. *Two streams.* The result goes to standard output with `print`. Messages go to standard error with `logging`. Then `python report.py ... > result.txt` holds only the result.
 5. *Logging.* `logging.basicConfig(level=logging.INFO)` once, then `logging.info("loaded %s rows", n)` and `logging.error(...)`.
-6. *All or nothing.* A nightly load deletes a month and inserts it again. Put both in one transaction: `con.begin()`, the statements, `con.commit()`. If something fails in between, the old rows stay.
-7. *Where next.* The last exercise joins it all: an API, a check, a transaction and a script. It is a small version of what a data engineer builds with dlt, dbt and Airflow.
+6. *All or nothing.* A nightly load deletes a month and inserts it again. Put both in one transaction: `con.begin()`, the statements, `con.commit()`. If something fails in between, the old rows stay. `executemany` with an empty list raises an error in DuckDB 2.0, so check for no rows first.
+7. *Where next.* The last exercise joins it all: an API, a check, a transaction and a script. It is a small version of what a data engineer builds with dlt, dbt and Airflow. After it: Docker, a tool course (link learn_snowflake and learn_ai_agents), then a capstone project.
 
 **Diagram:** a script as a box. Arguments go in on the left. On the right leave three arrows: standard output (the result), standard error (the log), and the exit code 0 or 1, which goes to a clock labelled scheduler.
 

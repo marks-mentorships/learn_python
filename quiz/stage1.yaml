@@ -76,11 +76,9 @@ questions:
     prompt: |
       What does this print?
 
-      ```python
-      city = "hue"
-      city.upper()
-      print(city)
-      ```
+          city = "hue"
+          city.upper()
+          print(city)
     options:
       a: "`HUE`"
       b: "An error"

@@ -75,7 +75,7 @@ One file per stage, 8 questions, one for each topic that SPEC.md lists for the s
 
 - The correct option must not be the longest one.
 - Spread the correct answers across a, b, c and d.
-- The engine shuffles options. In an explanation write "option b"; never "the first option" or "all of the above".
+- The engine shuffles options. In an explanation name the content of an option; never its letter or position, and never "all of the above". The question text is shown as plain text: indent code by four spaces, no code fences.
 - Run every code snippet that a question asks about.
 
 ## Drawings
