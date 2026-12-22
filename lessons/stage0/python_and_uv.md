@@ -62,7 +62,7 @@ source .venv/bin/activate
 
 Activation does this for one tab only. It also adds `(python-learn)` to the prompt. `deactivate` undoes it.
 
-![The shell searches PATH from left to right. First comes ~/learn_python/.venv/bin, which holds python. The environment has pandas 3.1.2, duckdb 2.0.1, requests 2.34.2 and pytest 9.2.0. Further right is /usr/bin with a system python3 that has none of them.](../../images/stage0/python_and_uv/01_path_search.png)
+![The shell searches PATH from left to right. First comes ~/learn_python/.venv/bin, which holds python. The environment has pandas 3.1.2, duckdb 2.0.1, requests 2.34.2 and pytest 9.2.0. Further right is /usr/bin with a system python3 with no pandas and no duckdb.](../../images/stage0/python_and_uv/01_path_search.png)
 
 The same command before and after activation, on a Mac with no other `python` installed:
 
@@ -93,7 +93,7 @@ Python 3.13.15
 
 Your path has your own user name. Your last number can differ.
 
-- **Mac:** before activation you may see the path of a system Python instead of `python not found`.
+- **Mac:** before activation you may see the path of another Python instead of `python not found`.
 - **WSL:** `which python` prints nothing when it finds no `python`. After activation the path starts with `/home/`, such as `/home/an/learn_python/.venv/bin/python`.
 
 ## Packages

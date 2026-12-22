@@ -14,14 +14,14 @@ SQL answers questions about tables. But someone has to fetch the data, clean it,
 
 You use two terminal tabs and an editor.
 
-**Tab 1** runs the course window, `python-learn`. These are the keys you need most:
+**Tab 1** runs the course window, `python-learn`. Type a letter, then press **Enter**. These are the keys you need most:
 
 | Key | What it does |
 |---|---|
 | `l` | opens the lesson in your browser |
 | `v` | checks your work |
 | `h` | shows all three hints at once, so read them one at a time |
-| `n` | goes to the next item |
+| `n` | goes to the next item. An exercise must pass first, or be skipped |
 | `s` | skips an exercise, after you confirm with `y` |
 | `x` | puts the exercise file back to its start, without asking |
 
@@ -48,23 +48,25 @@ For each exercise:
 
 The check runs your code. It often runs it with values that are not in the file. So an answer that you typed in by hand fails.
 
-## Try the loop
+## One round, as an example
 
-Here is one round with `exercises/stage0/first_script.py`. You do this exercise soon. The file starts with a text that describes the task, then this code:
+Only read this for now. `v` works when the exercise is the current item in the course window.
+
+The example uses `exercises/stage0/first_script.py`. You do this exercise soon. The file starts with a text that describes the task, then this code:
 
 ```python
 print("Hello")
 # TODO: change the line above, and add a second print line
 ```
 
-Change the first line and save:
+An changes the first line and saves:
 
 ```python
 print("Hello, data")
 # TODO: change the line above, and add a second print line
 ```
 
-Run it in tab 2:
+Then An runs it in tab 2:
 
 ```bash
 python exercises/stage0/first_script.py
@@ -74,7 +76,7 @@ python exercises/stage0/first_script.py
 Hello, data
 ```
 
-Press `v` in tab 1. The course answers:
+Then An presses `v` in tab 1. The course answers:
 
 ```text
   PASS test_script_runs
@@ -86,7 +88,7 @@ typing 12
 FAIL: 2/3 test(s) failed. Fix and press v to retry.
 ```
 
-A `FAIL` is normal. Each line says what is still missing. Here the second line of output is not there yet. You add it in the exercise.
+A `FAIL` is normal. Each line says what is still missing. Here the second line of output is not there yet. You add it when you do the exercise.
 
 ## Common mistakes
 

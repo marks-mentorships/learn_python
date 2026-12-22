@@ -19,7 +19,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>SQL answers questions about tables. But someone has to fetch the data, clean it, run the SQL and do it all again every night. Python does that work.</p>
 <h2>How an exercise works</h2>
 <p>You use two terminal tabs and an editor.</p>
-<p><strong>Tab 1</strong> runs the course window, <code>python-learn</code>. These are the keys you need most:</p>
+<p><strong>Tab 1</strong> runs the course window, <code>python-learn</code>. Type a letter, then press <strong>Enter</strong>. These are the keys you need most:</p>
 <table>
 <thead>
 <tr>
@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </tr>
 <tr>
 <td><code>n</code></td>
-<td>goes to the next item</td>
+<td>goes to the next item. An exercise must pass first, or be skipped</td>
 </tr>
 <tr>
 <td><code>s</code></td>
@@ -70,21 +70,22 @@ source .venv/bin/activate
 <p><img alt="A loop. In your editor you change first_script.py and save it. In tab 2 you run it and it prints &quot;Hello, data&quot;. In tab 1, the course window, you press v. If the exercise has not passed yet, you edit the file again." src="../../images/stage0/welcome/01_exercise_loop.png" /></p>
 <h2>What the check does</h2>
 <p>The check runs your code. It often runs it with values that are not in the file. So an answer that you typed in by hand fails.</p>
-<h2>Try the loop</h2>
-<p>Here is one round with <code>exercises/stage0/first_script.py</code>. You do this exercise soon. The file starts with a text that describes the task, then this code:</p>
+<h2>One round, as an example</h2>
+<p>Only read this for now. <code>v</code> works when the exercise is the current item in the course window.</p>
+<p>The example uses <code>exercises/stage0/first_script.py</code>. You do this exercise soon. The file starts with a text that describes the task, then this code:</p>
 <pre><code class="language-python">print(&quot;Hello&quot;)
 # TODO: change the line above, and add a second print line
 </code></pre>
-<p>Change the first line and save:</p>
+<p>An changes the first line and saves:</p>
 <pre><code class="language-python">print(&quot;Hello, data&quot;)
 # TODO: change the line above, and add a second print line
 </code></pre>
-<p>Run it in tab 2:</p>
+<p>Then An runs it in tab 2:</p>
 <pre><code class="language-bash">python exercises/stage0/first_script.py
 </code></pre>
 <pre><code class="language-text">Hello, data
 </code></pre>
-<p>Press <code>v</code> in tab 1. The course answers:</p>
+<p>Then An presses <code>v</code> in tab 1. The course answers:</p>
 <pre><code class="language-text">  PASS test_script_runs
   FAIL test_prints_the_two_lines — the printed lines: expected ['Hello, data', 
 'Nights booked: 12'], got ['Hello, data']
@@ -93,7 +94,7 @@ typing 12
 
 FAIL: 2/3 test(s) failed. Fix and press v to retry.
 </code></pre>
-<p>A <code>FAIL</code> is normal. Each line says what is still missing. Here the second line of output is not there yet. You add it in the exercise.</p>
+<p>A <code>FAIL</code> is normal. Each line says what is still missing. Here the second line of output is not there yet. You add it when you do the exercise.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Forgetting to save.</strong> The check reads the file on disk, not the text in your editor.</li>

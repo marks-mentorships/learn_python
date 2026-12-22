@@ -54,7 +54,7 @@ python --version
 </code></pre>
 <p><strong>Activating</strong> puts <code>.venv/bin</code> first on your <code>PATH</code>. <code>PATH</code> is the list of folders where the shell looks for a program. It searches from left to right and takes the first match.</p>
 <p>Activation does this for one tab only. It also adds <code>(python-learn)</code> to the prompt. <code>deactivate</code> undoes it.</p>
-<p><img alt="The shell searches PATH from left to right. First comes ~/learn_python/.venv/bin, which holds python. The environment has pandas 3.1.2, duckdb 2.0.1, requests 2.34.2 and pytest 9.2.0. Further right is /usr/bin with a system python3 that has none of them." src="../../images/stage0/python_and_uv/01_path_search.png" /></p>
+<p><img alt="The shell searches PATH from left to right. First comes ~/learn_python/.venv/bin, which holds python. The environment has pandas 3.1.2, duckdb 2.0.1, requests 2.34.2 and pytest 9.2.0. Further right is /usr/bin with a system python3 with no pandas and no duckdb." src="../../images/stage0/python_and_uv/01_path_search.png" /></p>
 <p>The same command before and after activation, on a Mac with no other <code>python</code> installed:</p>
 <pre><code class="language-bash">which python
 </code></pre>
@@ -71,7 +71,7 @@ which python
 </code></pre>
 <p>Your path has your own user name. Your last number can differ.</p>
 <ul>
-<li><strong>Mac:</strong> before activation you may see the path of a system Python instead of <code>python not found</code>.</li>
+<li><strong>Mac:</strong> before activation you may see the path of another Python instead of <code>python not found</code>.</li>
 <li><strong>WSL:</strong> <code>which python</code> prints nothing when it finds no <code>python</code>. After activation the path starts with <code>/home/</code>, such as <code>/home/an/learn_python/.venv/bin/python</code>.</li>
 </ul>
 <h2>Packages</h2>
