@@ -1,0 +1,113 @@
+topic: stage0
+questions:
+  - id: stage0_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `python run.py` do?"
+    options:
+      a: "Runs the lines of the file from top to bottom"
+      b: "Opens the file so that you can edit it"
+      c: "Opens the `>>>` prompt and waits for you to type the lines of the file"
+      d: "Installs the packages that the file needs and then stops"
+    answer: a
+    explanation: |
+      `python run.py` reads the file and runs each line in order. `python` without a file name opens the `>>>` prompt.
+    related_item: first_script
+
+  - id: stage0_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is a virtual environment for?"
+    options:
+      a: "It makes a backup copy of your code every time you run a script"
+      b: "It gives one project its own Python and packages"
+      c: "It runs your scripts on another computer"
+      d: "It checks your code for mistakes"
+    answer: b
+    explanation: |
+      `.venv/` holds a Python and the packages of one project, so projects do not disturb each other.
+    related_item: python_and_uv
+
+  - id: stage0_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `source .venv/bin/activate` change?"
+    options:
+      a: "The default Python of every tab and every program on your computer"
+      b: "The version numbers written in `pyproject.toml`"
+      c: "The `PATH` of this tab, so `.venv/bin` comes first"
+      d: "The folder that this tab is in"
+    answer: c
+    explanation: |
+      It puts `.venv/bin` first on `PATH` for this tab only, and adds `(python-learn)` to the prompt. `deactivate` undoes it.
+    related_item: check_env
+
+  - id: stage0_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which command shows the path of the Python that runs when you type `python`?"
+    options:
+      a: "`python --version`"
+      b: "`python -c \"import pandas\"`"
+      c: "`uv sync`"
+      d: "`which python`"
+    answer: d
+    explanation: |
+      `which python` prints the path. `python --version` prints only the version number.
+    related_item: check_env
+
+  - id: stage0_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `print(\"Rooms:\", 5)` show?"
+    options:
+      a: "`Rooms: 5`"
+      b: "`Rooms:5`"
+      c: "`Rooms:, 5`"
+      d: "`\"Rooms:\" 5`"
+    answer: a
+    explanation: |
+      `print` puts one space between values that you separate with a comma. It does not show the quotes.
+    related_item: first_script
+
+  - id: stage0_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A script stops with a long traceback. Which line do you read first?"
+    options:
+      a: "The first line, `Traceback (most recent call last):`"
+      b: "The last line, with the kind of error"
+      c: "The line with the `^` marks"
+      d: "The line that starts with `File`"
+    answer: b
+    explanation: |
+      The last line says what went wrong. Then go up to the nearest line that starts with `File` to find the line number.
+    related_item: read_traceback
+
+  - id: stage0_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `NameError: name 'nigths' is not defined` mean?"
+    options:
+      a: "The script file has a name that Python does not allow, so rename it"
+      b: "Two variables in the script have the same name"
+      c: "The code uses a name that does not exist"
+      d: "A text is missing its closing quote"
+    answer: c
+    explanation: |
+      Python knows no variable or function called `nigths`. A typo is the usual cause: here `nights` was meant.
+    related_item: read_traceback
+
+  - id: stage0_08
+    difficulty: hard
+    type: multiple_choice
+    prompt: "Line 1 of a script prints `Checking`. Line 5 has a bracket that is never closed. What happens when you run it?"
+    options:
+      a: "It prints `Checking`, then stops at line 5 with a `SyntaxError`"
+      b: "It prints `Checking` and skips line 5 without a message"
+      c: "Python adds the missing bracket and runs the whole file"
+      d: "Nothing runs, and you see a `SyntaxError`"
+    answer: d
+    explanation: |
+      Python reads the whole file before it runs anything. If it cannot read one line, not even the first line runs.
+    related_item: read_traceback

@@ -2,12 +2,12 @@
 // out: images/stage0/welcome/01_exercise_loop.png
 // Reader gets: you edit and save a file, run it in tab 2, then press v in tab 1, and go round again until it passes.
 frame(60,120,820,380,'editor','first_script.py');
-lines(['print("Hello, data")','print("Nights booked:", 3 * 4)'],110,280,44,80);
+lines(['print("Hello, data")','# TODO: your second line'],110,280,44,80);
 text('your editor',470,85,46);
 
 frame(1120,120,820,380,'terminal','');
 lines(['(python-learn)','python exercises/stage0/first_script.py'],1160,250,38,56);
-lines(['Hello, data','Nights booked: 12'],1160,385,42,60,'start',GREY);
+lines(['Hello, data'],1160,385,42,60,'start',GREY);
 text('tab 2: your commands',1530,85,46);
 
 highlight(655,850,120,90);                      // the key that checks the work

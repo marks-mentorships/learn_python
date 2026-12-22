@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Python, uv and the virtual environment</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Python, uv and the virtual environment</h1>
+<h2>Running a file</h2>
+<p>A <strong>script</strong> is a text file with Python code. <code>python file.py</code> reads the file from top to bottom and runs each line.</p>
+<p>Here is a small script, <code>run.py</code>:</p>
+<pre><code class="language-python">print(&quot;Rooms:&quot;, 5)
+print(&quot;Guests:&quot;, 2 * 3)
+print(&quot;Total: &quot; + str(850000 * 2))
+print(int(&quot;3&quot;) + 1)
+</code></pre>
+<pre><code class="language-bash">python run.py
+</code></pre>
+<pre><code class="language-text">Rooms: 5
+Guests: 6
+Total: 1700000
+4
+</code></pre>
+<ul>
+<li><code>print</code> shows a value on the screen. Text goes between quotes.</li>
+<li>A comma between two values makes <code>print</code> put one space between them.</li>
+<li><code>*</code> multiplies. Python works out <code>2 * 3</code> before it prints.</li>
+<li><code>+</code> joins two texts. <code>str(...)</code> turns a number into text, so you can join it.</li>
+<li><code>int(...)</code> turns text into a whole number, so you can calculate with it.</li>
+</ul>
+<p><code>python</code> without a file name opens the <strong>interactive prompt</strong>, <code>&gt;&gt;&gt;</code>. It runs each line as you type it. <code>exit()</code> leaves it.</p>
+<pre><code class="language-text">&gt;&gt;&gt; 1 + 1
+2
+&gt;&gt;&gt; exit()
+</code></pre>
+<h2>One computer, many Pythons</h2>
+<p>A computer can hold several Pythons. Each one has its own packages. Two commands tell you which one this tab uses:</p>
+<pre><code class="language-bash">which python
+python --version
+</code></pre>
+<ul>
+<li><code>which python</code> prints the path of the program that runs when you type <code>python</code>.</li>
+<li><code>python --version</code> prints its version number.</li>
+</ul>
+<h2>The virtual environment</h2>
+<p>A <strong>virtual environment</strong> is a folder with a Python and the packages of one project. In this course it is <code>.venv/</code> inside <code>~/learn_python</code>. You made it when you ran <code>uv sync</code>.</p>
+<pre><code class="language-bash">source .venv/bin/activate
+</code></pre>
+<p><strong>Activating</strong> puts <code>.venv/bin</code> first on your <code>PATH</code>. <code>PATH</code> is the list of folders where the shell looks for a program. It searches from left to right and takes the first match.</p>
+<p>Activation does this for one tab only. It also adds <code>(python-learn)</code> to the prompt. <code>deactivate</code> undoes it.</p>
+<p><img alt="The shell searches PATH from left to right. First comes ~/learn_python/.venv/bin, which holds python. The environment has pandas 3.1.2, duckdb 2.0.1, requests 2.34.2 and pytest 9.2.0. Further right is /usr/bin with a system python3 that has none of them." src="../../images/stage0/python_and_uv/01_path_search.png" /></p>
+<p>The same command before and after activation, on a Mac with no other <code>python</code> installed:</p>
+<pre><code class="language-bash">which python
+</code></pre>
+<pre><code class="language-text">python not found
+</code></pre>
+<pre><code class="language-bash">source .venv/bin/activate
+which python
+</code></pre>
+<pre><code class="language-text">/Users/an/learn_python/.venv/bin/python
+</code></pre>
+<pre><code class="language-bash">python --version
+</code></pre>
+<pre><code class="language-text">Python 3.13.15
+</code></pre>
+<p>Your path has your own user name. Your last number can differ.</p>
+<ul>
+<li><strong>Mac:</strong> before activation you may see the path of a system Python instead of <code>python not found</code>.</li>
+<li><strong>WSL:</strong> <code>which python</code> prints nothing when it finds no <code>python</code>. After activation the path starts with <code>/home/</code>, such as <code>/home/an/learn_python/.venv/bin/python</code>.</li>
+</ul>
+<h2>Packages</h2>
+<p>A <strong>package</strong> is code that other people wrote, which you can use in your script. <code>uv sync</code> read the course&rsquo;s <code>pyproject.toml</code> and <code>uv.lock</code>, made <code>.venv/</code> and installed pandas, DuckDB, requests and pytest into it. <code>uv.lock</code> records the exact versions, so every learner gets the same ones.</p>
+<p>You can ask a package for its version. <code>python -c "..."</code> runs the code between the quotes, without a file:</p>
+<pre><code class="language-bash">python -c &quot;import pandas; print(pandas.__version__)&quot;
+</code></pre>
+<pre><code class="language-text">3.1.2
+</code></pre>
+<p><code>import pandas</code> loads the package. Stage 8 shows how to start a project like this yourself.</p>
+<h2>When a script stops</h2>
+<p>When a line fails, Python stops and prints a <strong>traceback</strong>: a report of what went wrong and where. Read it from the bottom:</p>
+<ol>
+<li>The <strong>last</strong> line gives the kind of error and a reason.</li>
+<li>Go up to the nearest line that starts with <code>File</code>. It gives the file and the line number. Under it, Python shows the code and marks the spot with <code>^</code> or <code>~</code>.</li>
+</ol>
+<p>The three examples below are small files of their own. They are not part of the exercises.</p>
+<p><strong>NameError:</strong> you used a name that does not exist. Often it is a typo.</p>
+<pre><code class="language-python">price = 850000
+print(&quot;Price:&quot;, price)
+print(&quot;Two nights:&quot;, prise * 2)
+</code></pre>
+<pre><code class="language-text">Price: 850000
+Traceback (most recent call last):
+  File &quot;/Users/an/learn_python/name_error.py&quot;, line 3, in &lt;module&gt;
+    print(&quot;Two nights:&quot;, prise * 2)
+                         ^^^^^
+NameError: name 'prise' is not defined. Did you mean: 'price'?
+</code></pre>
+<p>Lines 1 and 2 ran. Line 3 stopped.</p>
+<p><strong>TypeError:</strong> you used a value of the wrong type. Here <code>+</code> gets a text and a number.</p>
+<pre><code class="language-python">print(&quot;Checking booking&quot;)
+print(&quot;Booking &quot; + 1)
+</code></pre>
+<pre><code class="language-text">Checking booking
+Traceback (most recent call last):
+  File &quot;/Users/an/learn_python/type_error.py&quot;, line 2, in &lt;module&gt;
+    print(&quot;Booking &quot; + 1)
+          ~~~~~~~~~~~^~~
+TypeError: can only concatenate str (not &quot;int&quot;) to str
+</code></pre>
+<p><code>str</code> means text and <code>int</code> means whole number. &ldquo;Concatenate&rdquo; means join. The fix is <code>"Booking " + str(1)</code>.</p>
+<p><strong>SyntaxError:</strong> Python cannot read the file. A bracket or a quote is missing, for example.</p>
+<pre><code class="language-python">print(&quot;Checking booking&quot;)
+print(&quot;Price:&quot;, 850000
+</code></pre>
+<pre><code class="language-text">  File &quot;/Users/an/learn_python/syntax_error.py&quot;, line 2
+    print(&quot;Price:&quot;, 850000
+         ^
+SyntaxError: '(' was never closed
+</code></pre>
+<p>Look: <code>Checking booking</code> was not printed. Python reads the whole file before it runs anything. With a <code>SyntaxError</code>, not even the first line runs.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>ModuleNotFoundError: No module named 'pandas'</code>.</strong> The environment is almost always not active. Run <code>source .venv/bin/activate</code>.</li>
+<li><strong>Installing packages into the system Python.</strong> In this course you install nothing by hand. <code>uv sync</code> does it.</li>
+<li><strong>Naming your own file <code>pandas.py</code> or <code>csv.py</code>.</strong> Python then imports your file instead of the library.</li>
+<li><strong>Reading a traceback from the top.</strong> Start at the last line.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

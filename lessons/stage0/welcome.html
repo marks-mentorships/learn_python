@@ -12,17 +12,94 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </head>
 <body>
 <h1>Welcome to Python for data</h1>
-<!-- PLACEHOLDER that proves the lesson build. The stage 0 builder replaces this page from SPEC.md, item 0.1. -->
-
+<h2>What you will build</h2>
+<p>The course data comes from a small homestay booking app: 24 listings and 600 bookings, with prices in VND. Linh founded the company, Tuan is the engineer, and you work like An, the analyst.</p>
+<p>You start with one booking. You finish with a tested script that loads bookings from an API into a database.</p>
+<h2>Why Python after SQL</h2>
+<p>SQL answers questions about tables. But someone has to fetch the data, clean it, run the SQL and do it all again every night. Python does that work.</p>
 <h2>How an exercise works</h2>
-<p>Open the exercise file in your editor. Read the text at the top, change the parts marked <code>TODO</code>, and save. Run the file in your second tab:</p>
+<p>You use two terminal tabs and an editor.</p>
+<p><strong>Tab 1</strong> runs the course window, <code>python-learn</code>. These are the keys you need most:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>l</code></td>
+<td>opens the lesson in your browser</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>checks your work</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>shows all three hints at once, so read them one at a time</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>goes to the next item</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>skips an exercise, after you confirm with <code>y</code></td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>puts the exercise file back to its start, without asking</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tab 2</strong> is for your own commands. Open it now (<strong>Mac:</strong> <strong>Cmd + T</strong>. <strong>WSL:</strong> <strong>Ctrl + Shift + D</strong> in Windows Terminal). Then run:</p>
+<pre><code class="language-bash">cd ~/learn_python
+source .venv/bin/activate
+</code></pre>
+<p>The prompt now starts with <code>(python-learn)</code>. The next lesson explains what that means.</p>
+<p>For each exercise:</p>
+<ol>
+<li>Open the exercise file in your editor.</li>
+<li>Read the text at the top.</li>
+<li>Replace the parts marked <code>TODO</code>, and save.</li>
+<li>Run the file yourself in tab 2.</li>
+<li>Press <code>v</code> in tab 1.</li>
+</ol>
+<p><img alt="A loop. In your editor you change first_script.py and save it. In tab 2 you run it and it prints &quot;Hello, data&quot;. In tab 1, the course window, you press v. If the exercise has not passed yet, you edit the file again." src="../../images/stage0/welcome/01_exercise_loop.png" /></p>
+<h2>What the check does</h2>
+<p>The check runs your code. It often runs it with values that are not in the file. So an answer that you typed in by hand fails.</p>
+<h2>Try the loop</h2>
+<p>Here is one round with <code>exercises/stage0/first_script.py</code>. You do this exercise soon. The file starts with a text that describes the task, then this code:</p>
+<pre><code class="language-python">print(&quot;Hello&quot;)
+# TODO: change the line above, and add a second print line
+</code></pre>
+<p>Change the first line and save:</p>
+<pre><code class="language-python">print(&quot;Hello, data&quot;)
+# TODO: change the line above, and add a second print line
+</code></pre>
+<p>Run it in tab 2:</p>
 <pre><code class="language-bash">python exercises/stage0/first_script.py
 </code></pre>
 <pre><code class="language-text">Hello, data
-Nights booked: 12
 </code></pre>
-<p>Then press <code>v</code> in the course window.</p>
-<p><img alt="A loop between an editor and two terminal tabs. You save first_script.py and run it in tab 2, where it prints &quot;Hello, data&quot; and &quot;Nights booked: 12&quot;. Then you press v in tab 1, the course window. If the exercise has not passed yet, you edit the file again." src="../../images/stage0/welcome/01_exercise_loop.png" /></p>
+<p>Press <code>v</code> in tab 1. The course answers:</p>
+<pre><code class="language-text">  PASS test_script_runs
+  FAIL test_prints_the_two_lines — the printed lines: expected ['Hello, data', 
+'Nights booked: 12'], got ['Hello, data']
+  FAIL test_python_does_the_multiplication — use 3 * 4 in the script instead of 
+typing 12
+
+FAIL: 2/3 test(s) failed. Fix and press v to retry.
+</code></pre>
+<p>A <code>FAIL</code> is normal. Each line says what is still missing. Here the second line of output is not there yet. You add it in the exercise.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting to save.</strong> The check reads the file on disk, not the text in your editor.</li>
+<li><strong>Running from another folder.</strong> Paths such as <code>data/bookings.csv</code> start at the course folder. Run <code>cd ~/learn_python</code> first.</li>
+<li><strong>A second tab without <code>(python-learn)</code> in front of the prompt.</strong> Run <code>source .venv/bin/activate</code> in that tab.</li>
+</ul>
 <p>Press <code>n</code> to move on.</p>
 </body>
 </html>
