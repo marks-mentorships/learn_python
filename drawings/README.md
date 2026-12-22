@@ -5,7 +5,7 @@ hand-sketched whiteboard style (the `draw-like-me` skill).
 
 ```bash
 cd drawings
-npm ci
+npm ci                               # fresh clone only: it deletes node_modules first
 npx playwright install chromium-headless-shell   # once
 node render.mjs src/stage1/*.js       # render some (Node 22)
 node render.mjs                       # render everything

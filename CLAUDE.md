@@ -102,9 +102,10 @@ uv run python build_lessons.py lessons/stageN/<id>.md
 **A drawing.** The source is `drawings/src/stageN/<id>.js`, the picture is `images/stageN/<id>/01_name.png`. `<id>` is the lesson's id, `name` is a few lowercase words with underscores. The renderer needs Node 22 (the default `node` on this machine is 18):
 
 ```bash
-(cd drawings && npm ci && npx playwright install chromium-headless-shell)   # once per clone
 (cd drawings && ~/.nvm/versions/node/v22.23.2/bin/node render.mjs src/stageN/<id>.js)
 ```
+
+In a fresh clone, install the tools first: `cd drawings && npm ci && npx playwright install chromium-headless-shell`. Do not run this in a folder that other agents share: `npm ci` deletes `node_modules` while they render.
 
 The file starts with comments that the renderer reads. The `out:` path starts at the course folder:
 
