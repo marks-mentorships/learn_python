@@ -80,7 +80,7 @@ The course runs in one terminal tab. Open a second tab for your own commands (Ma
 | `python-learn quiz` | Asks the quiz questions |
 | `python-learn reset` | Deletes your progress and puts every exercise file back |
 
-Stages 7 and 8 use a practice API that runs on your own computer. Start it in a third tab with `python tools/stub_api.py`.
+Stages 7 and 8 use a practice API that runs on your own computer. Open a third tab, go to the course folder, activate the environment as above, and run `python tools/stub_api.py`. Leave it running.
 
 ## Curriculum
 

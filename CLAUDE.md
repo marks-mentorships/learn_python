@@ -33,7 +33,7 @@ Read one page of learn_git_github first and match it, for example `../learn_git_
 - Use the course data in examples: bookings, listings, guests, VND. The people are Linh (founder), Tuan (engineer) and An (analyst, the learner's role).
 - Where Mac and WSL differ, write both, as `**Mac:** ...` and `**WSL:** ...` lines. Example: a new tab is **Cmd + T** on a Mac and **Ctrl + Shift + D** in Windows Terminal.
 - Compare with SQL where it helps. Learners know `WHERE` and `GROUP BY`.
-- Do not use a Python feature before the stage that teaches it. Functions start in Stage 3, comprehensions in lesson 3.4, `try` in lesson 4.5.
+- Do not use a Python feature before the stage that teaches it. `range`, `break` and `continue` come in lesson 2.4, functions in Stage 3, comprehensions in lesson 3.4, `try` in lesson 4.5.
 - No filler words, no hype, and no em dashes.
 
 **Lesson page:** `# Title`, short `##` sections in the order of SPEC.md, one drawing next to the text it explains, the worked example with its output, a `## Common mistakes` list, and a last line: `Press \`n\` and do the exercise.` or `Press \`n\` to move on.`

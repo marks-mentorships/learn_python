@@ -137,7 +137,7 @@ Each line was run on the pinned versions. Older articles and AI answers often sa
 - After `con.execute(...).fetchone()` the connection still holds an unfinished result. The next `con.sql(...)` or `con.register(...)` on it raises `ResourceInUseException`. Every page and solution uses `.fetchall()` or `.df()`.
 - `SUM` of whole numbers is a HUGEINT, which `.df()` turns into `float64`. `::BIGINT` keeps `int64`.
 - Named parameters (`$name`) work in `duckdb.sql(..., params={...})`, in `read_csv($path)`, in `CREATE TABLE ... AS`, and in both places of `COPY (...) TO $out`. They do not work in `CREATE VIEW`.
-- A second program that opens a database file in use gets `IOException: Could not set lock on file`. In the same program, opening it with `read_only=True` while a writing connection is open raises `ConnectionException`. The checks use this to find a connection that was left open.
+- A second program that opens a database file in use gets `IOException: Could not set lock on file`. In the same program, opening it with `read_only=True` while a writing connection is open raises `ConnectionException`. The checks report this as "the database is still open". A connection in a local variable that is never closed passes, because Python closes it when the function ends.
 - Leaving `with duckdb.connect(...)` before `commit()` drops the open transaction.
 
 **uv 0.13**
@@ -513,14 +513,15 @@ Quiz topics (`quiz/stage0.yaml`, 8 questions): what `python file.py` does; what 
 
 ### 0.2 `python_and_uv` (lesson)
 
-**Goal:** the learner can say which Python runs their code and why each project has its own environment.
+**Goal:** the learner can say which Python runs their code, why each project has its own environment, and where to look when a script stops with an error.
 
 **Sections:**
 1. *Running a file.* `python file.py` reads the file from top to bottom and runs each line. `python` alone opens the interactive prompt `>>>`; `exit()` leaves it.
 2. *One computer, many Pythons.* `which python` shows the one this tab uses. `python --version` shows its version.
 3. *The virtual environment.* `.venv/` holds a Python and the packages of one project. `uv sync` made it. `source .venv/bin/activate` puts `.venv/bin` first on PATH, for this tab only, and adds `(python-learn)` to the prompt. `deactivate` undoes it.
 4. *Packages.* `uv sync` read this course's `pyproject.toml` and `uv.lock`, made `.venv/` and installed pandas, DuckDB, requests and pytest. Stage 8 shows how to start a project like this yourself.
-5. *Common mistakes.* `ModuleNotFoundError: No module named 'pandas'` almost always means the environment is not active. Installing into the system Python. Naming your own file `pandas.py` or `csv.py`: Python then imports your file instead of the library.
+5. *When a script stops.* Python prints a traceback. Read the **last** line first: the kind of error and a reason. Then the line above it, with the file and the line number. Show one of each: `NameError` (a name that does not exist, often a typo), `TypeError` (`"a" + 1`: `can only concatenate str (not "int") to str`), and `SyntaxError` (Python cannot read the file, so not even the first line runs).
+6. *Common mistakes.* `ModuleNotFoundError: No module named 'pandas'` almost always means the environment is not active. Installing into the system Python. Naming your own file `pandas.py` or `csv.py`: Python then imports your file instead of the library.
 
 **Diagram:** PATH searched left to right. With the environment active, `~/learn_python/.venv/bin` comes first and holds `python` with pandas, DuckDB, requests and pytest next to it. The system Python sits further right, without them.
 
@@ -630,7 +631,8 @@ Make this script print exactly these two lines:
     Hello, data
     Nights booked: 12
 
-One guest booked 3 stays of 4 nights. Let Python work out the 12: do not type 12.
+One guest booked 3 stays of 4 nights. Let Python work out the 12: multiply with *,
+do not type 12.
 print() puts a space between two values: print("Rooms:", 5) shows  Rooms: 5
 
 Run it:   python exercises/stage0/first_script.py
@@ -891,7 +893,7 @@ def test_other_inputs():
 2. *Methods.* `.strip()`, `.lower()`, `.upper()`, `.title()`, `.replace(old, new)`. Each returns a **new** string. Nothing changes unless you store the result. Methods chain from left to right.
 3. *Comparing.* `==` gives `True` or `False`. `"Hanoi" == "hanoi"` is `False`, so clean text before you compare it.
 4. *f-strings.* `f"{city}: {nights} nights"`. Formats after a colon: `:,` for thousands, `:.1f` for one decimal, `:.1%` for a percentage.
-5. *Text and numbers.* `int("3")`, `float("3.5")`, `str(3)`. `int("3.5")` and `int("1,000")` raise `ValueError`.
+5. *Text and numbers.* `int("3")`, `float("3.5")`, `str(3)`. `int("3.5")` and `int("1,000")` raise `ValueError`. `"3" * 2` is `"33"`: text times a number repeats it.
 6. *Common mistakes.* Calling `city.strip()` without storing it. Forgetting the `f` before the quotes, which prints the braces.
 
 **Diagram:** `"  HANIO "` passes through three boxes in a row: `.strip()` gives `"HANIO"`, `.title()` gives `"Hanio"`, `.replace("Hanio", "Hanoi")` gives `"Hanoi"`.
@@ -1276,7 +1278,8 @@ def test_another_booking():
 2. *Indentation is the block.* Four spaces. The lines that belong to the `if` or the `for` are the indented ones.
 3. *Loops.* `for booking in bookings:` runs the block once per item.
 4. *The running total.* Set `total = 0` before the loop and add inside it. The same pattern counts per group in a dictionary: `counts[city] = counts.get(city, 0) + 1`.
-5. *Common mistakes.* `if status = "confirmed"` (needs `==`). Setting the total to 0 inside the loop. Checking the widest case first, so that later branches never run.
+5. *Count and leave.* `range(3)` gives 0, 1, 2. `continue` skips to the next item. `break` ends the loop.
+6. *Common mistakes.* `if status = "confirmed"` (needs `==`). Setting the total to 0 inside the loop. Checking the widest case first, so that later branches never run.
 
 **Diagram:** four bookings pass one by one through an `if status == "confirmed"` gate. Three go through and a `total` box grows 3, 5, 9. The cancelled one is turned away.
 
@@ -2022,7 +2025,7 @@ def test_running_it_prints_the_line():
 
 ## Stage 4 — Files and errors
 
-Quiz topics (8): what `with open(...)` guarantees; mode `"w"` on a file that exists; why `encoding="utf-8"`; the type of every value from `csv.DictReader`; what `json.loads` returns for an object and for a list; which `except` to write; why a bare `except:` is dangerous; what `raise ValueError(...)` does to the caller.
+Quiz topics (8): what `with open(...)` guarantees; mode `"w"` on a file that exists; why `encoding="utf-8"`; the type of every value from `csv.DictReader`; what `json.load` returns for an object and for a list; which `except` to write; why a bare `except:` is dangerous; what `raise ValueError(...)` does to the caller.
 
 ### 4.1 `files_csv_json` (lesson)
 
@@ -3587,7 +3590,7 @@ def test_new_file_replaces_the_old_rows(tmp_path):
     check("the rows in the table", query(db, "SELECT booking_id, nights FROM bookings ORDER BY 1"), [("B1", 2), ("B2", 3)])
 ```
 
-**Pass or fail:** the function must return the row count, the table must hold the same data after one and two runs, a second file must replace the first, and the connection must be closed. **The untouched scaffold fails** because the function returns `None`.
+**Pass or fail:** the function must return the row count, the table must hold the same data after one and two runs, and a second file must replace the first. A connection that is still open after the call, for example in a global variable, also fails. **The untouched scaffold fails** because the function returns `None`.
 
 **Hints:**
 1. Three parts inside one `with` block: connect, create, count.
@@ -3711,14 +3714,14 @@ def test_month_without_bookings(db, tmp_path):
 
 Quiz topics (8): the parts of a URL; what status 200, 404, 401 and 503 mean; why every request needs a `timeout`; what `raise_for_status()` does; `params=` against building the URL by hand; where a token belongs (and where not); how you know there is another page; which errors are worth a retry.
 
-Start every page of this stage with one line: the practice API runs on your own computer. Start it in a third tab with `python tools/stub_api.py` and leave it running. The checks start their own copy.
+Start every page of this stage with one line: the practice API runs on your own computer. Open a third tab, run `cd ~/learn_python`, `source .venv/bin/activate` and `python tools/stub_api.py`, and leave it running. The checks start their own copy.
 
 ### 7.1 `http_requests` (lesson)
 
 **Goal:** the learner can send a GET request, read the JSON answer and handle a failed one.
 
 **Sections:**
-1. *What an API is.* A program that answers requests over HTTP. You send a method and a URL; you get a status code and a body, usually JSON.
+1. *What an API is.* A program that answers requests over HTTP. The URL has parts: `http://` the protocol, `127.0.0.1` the computer, `8642` the port, `/bookings` the path, `?page=2` the parameters. You send a method and a URL; you get a status code and a body, usually JSON.
 2. *Look at one first.* `curl -i http://127.0.0.1:8642/listings/L01` shows the status line, the headers and the JSON.
 3. *The same in Python.* `requests.get(url, params={"page": 2}, timeout=10)`. `params` builds the part after `?`. `response.json()` gives dictionaries and lists.
 4. *Status codes.* 2xx worked, 4xx your request is wrong, 5xx the server has a problem. `response.raise_for_status()` turns 4xx and 5xx into an `HTTPError`. Without it, an error page is treated as data.
