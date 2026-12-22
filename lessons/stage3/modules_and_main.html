@@ -51,7 +51,17 @@ print(hello(&quot;Linh&quot;))
 <li><strong>The standard library</strong>: modules that come with Python, such as <code>datetime</code>, <code>pathlib</code>, <code>json</code> and <code>csv</code>.</li>
 <li><strong>Installed packages</strong>: code that the project adds, such as <code>pandas</code>.</li>
 </ul>
-<p>All three use the same <code>import</code> line.</p>
+<p>All three use the same <code>import</code> line:</p>
+<pre><code class="language-python">from datetime import date
+
+import pandas
+
+print(date(2026, 3, 1))
+print(pandas.__version__)
+</code></pre>
+<pre><code class="language-text">2026-03-01
+3.1.2
+</code></pre>
 <h2>Import runs the file</h2>
 <p>Python runs a module from top to bottom the first time a program imports it. A <code>print</code> at the top level of a module shows up in every script that imports it.</p>
 <p><code>noisy.py</code>:</p>
@@ -94,7 +104,7 @@ print(hello(&quot;Linh&quot;))
 <p>The second run does not print <code>Hello, An</code>. The import loads <code>hello</code>, and the guard skips the rest.</p>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong>Naming your file like a library.</strong> A file of your own called <code>json.py</code> that says <code>import json</code> imports itself. It fails with <code>AttributeError: module 'json' has no attribute 'dumps'</code>, and the message suggests renaming the file.</li>
+<li><strong>Naming your file like a library.</strong> A file of your own called <code>json.py</code> that says <code>import json</code> and calls <code>json.dumps</code> imports itself. It fails with <code>AttributeError: module 'json' has no attribute 'dumps'</code>, and the message suggests renaming the file.</li>
 <li><strong><code>from price_tools import *</code>.</strong> It takes every name, so a reader cannot tell where a function comes from. List the names.</li>
 <li><strong>Putting a function inside the main block.</strong> Importing files cannot get it.</li>
 <li><strong>Leaving a <code>print</code> outside the guard.</strong> Every import prints it.</li>

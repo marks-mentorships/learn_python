@@ -32,7 +32,7 @@ print(stay_cost(850_000, 3))
 2700000
 ```
 
-![A box labelled stay_cost. Arrows go in with 850_000 for price and 3 for nights, and a dashed arrow with cleaning_fee=150_000. One arrow labelled return comes out with 2_700_000. A note says print writes to the screen, not to the caller.](../../images/stage3/functions/01_in_and_out.png)
+![A box labelled stay_cost. Arrows go in with 850_000 for price and 3 for nights, and a dashed arrow with cleaning_fee=150_000. One arrow labelled return comes out with 2_700_000. Below, show_cost, which only prints, writes 1000000 to the screen, and result is None.](../../images/stage3/functions/01_in_and_out.png)
 
 ## `return` is not `print`
 

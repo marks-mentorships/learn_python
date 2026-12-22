@@ -57,7 +57,21 @@ It is the folder of the script, not the folder your terminal is in. So `python e
 - **The standard library**: modules that come with Python, such as `datetime`, `pathlib`, `json` and `csv`.
 - **Installed packages**: code that the project adds, such as `pandas`.
 
-All three use the same `import` line.
+All three use the same `import` line:
+
+```python
+from datetime import date
+
+import pandas
+
+print(date(2026, 3, 1))
+print(pandas.__version__)
+```
+
+```text
+2026-03-01
+3.1.2
+```
 
 ## Import runs the file
 
@@ -131,7 +145,7 @@ The second run does not print `Hello, An`. The import loads `hello`, and the gua
 
 ## Common mistakes
 
-- **Naming your file like a library.** A file of your own called `json.py` that says `import json` imports itself. It fails with `AttributeError: module 'json' has no attribute 'dumps'`, and the message suggests renaming the file.
+- **Naming your file like a library.** A file of your own called `json.py` that says `import json` and calls `json.dumps` imports itself. It fails with `AttributeError: module 'json' has no attribute 'dumps'`, and the message suggests renaming the file.
 - **`from price_tools import *`.** It takes every name, so a reader cannot tell where a function comes from. List the names.
 - **Putting a function inside the main block.** Importing files cannot get it.
 - **Leaving a `print` outside the guard.** Every import prints it.
