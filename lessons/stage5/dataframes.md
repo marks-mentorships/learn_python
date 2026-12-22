@@ -147,7 +147,7 @@ table[table["status"] == "cancelled"]["amount_vnd"] = 0
 print(table)
 ```
 
-The first step made a temporary copy. pandas changes the copy and throws it away. It prints a warning that starts like this, and the program goes on:
+The first step made a temporary copy. pandas changes the copy and throws it away. It prints a warning with your file name and line number, then this text. The program goes on:
 
 ```text
 ChainedAssignmentError: A value is being set on a copy of a DataFrame or Series through chained assignment.

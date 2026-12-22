@@ -70,7 +70,7 @@ print(len(bookings), len(bookings.merge(twice, on=&quot;listing_id&quot;, how=&q
 <p><code>validate="many_to_one"</code> says: many bookings may point at one listing, but each <code>listing_id</code> must be only once in the right table. If not, pandas stops:</p>
 <pre><code class="language-python">bookings.merge(twice, on=&quot;listing_id&quot;, how=&quot;left&quot;, validate=&quot;many_to_one&quot;)
 </code></pre>
-<p>The last line of the error is shown below, followed by the repeated ids:</p>
+<p>The error says this, and then lists the repeated ids:</p>
 <pre><code class="language-text">pandas.errors.MergeError: Merge keys are not unique in right dataset; not a many-to-one merge
 </code></pre>
 <p>Also compare the row count before and after a join. It costs one line.</p>

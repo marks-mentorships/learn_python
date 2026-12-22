@@ -56,7 +56,7 @@ print(len(bookings), len(bookings.merge(twice, on="listing_id", how="left")))
 bookings.merge(twice, on="listing_id", how="left", validate="many_to_one")
 ```
 
-The last line of the error is shown below, followed by the repeated ids:
+The error says this, and then lists the repeated ids:
 
 ```text
 pandas.errors.MergeError: Merge keys are not unique in right dataset; not a many-to-one merge

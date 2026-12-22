@@ -56,7 +56,7 @@ dtype: int64
 20
 ```
 
-- `.value_counts()` counts each different value. Here three statuses are written in eight ways.
+- `.value_counts()` counts each different value. Here three statuses are written in eight ways. `confirmed` shows twice because one of them has a space at the end.
 - `.isna()` marks missing values. `.sum()` counts them per column.
 - `.duplicated()` marks a row that is equal to an earlier row in every column.
 
