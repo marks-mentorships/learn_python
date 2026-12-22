@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Text, CSV and JSON files</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Text, CSV and JSON files</h1>
+<p>Data work starts with a file: an export, a log, an answer from another system. Python reads and writes the three common kinds with its standard library, so you install nothing.</p>
+<p>Run every example from the course folder. To try one, save it as <code>workspace/try.py</code> and run <code>python workspace/try.py</code>. Make the <code>workspace/</code> folder first with <code>mkdir -p workspace</code>.</p>
+<h2>Paths</h2>
+<p>A <strong>path</strong> says where a file is. <code>Path</code> from <code>pathlib</code> holds one.</p>
+<pre><code class="language-python">from pathlib import Path
+
+path = Path(&quot;data&quot;) / &quot;bookings.csv&quot;
+print(path)
+print(path.name)
+print(path.exists())
+print(Path(&quot;data/nope.csv&quot;).exists())
+</code></pre>
+<pre><code class="language-text">data/bookings.csv
+bookings.csv
+True
+False
+</code></pre>
+<ul>
+<li><code>/</code> joins parts of a path.</li>
+<li><code>.name</code> is the file name without the folders.</li>
+<li><code>.exists()</code> is <code>True</code> when the file is there.</li>
+</ul>
+<p><code>data/bookings.csv</code> is a <strong>relative path</strong>. It starts at the folder where you run the command, not at the folder that holds the script.</p>
+<h2>Open and close</h2>
+<pre><code class="language-python">with open(&quot;data/app.log&quot;, encoding=&quot;utf-8&quot;) as f:
+    first = f.readline()
+    print(f.closed)
+print(f.closed)
+print(repr(first))
+</code></pre>
+<pre><code class="language-text">False
+True
+'2026-01-05 08:06:17 INFO booking saved booking=B0020\n'
+</code></pre>
+<ul>
+<li><code>open(...)</code> opens the file for reading. <code>f</code> is the open file.</li>
+<li><code>with</code> closes the file when the indented block ends, also when an error stops the block.</li>
+<li><code>f.readline()</code> reads one line. <code>repr</code> shows the value with its quotes, so you can see the <code>\n</code> at the end.</li>
+</ul>
+<p>Always give <code>encoding="utf-8"</code>. It says how letters are stored in the file. Without it, names such as Nguyễn break on some systems.</p>
+<h2>Read by line</h2>
+<p>A <code>for</code> loop over a file reads one line at a time, so a big file is fine.</p>
+<pre><code class="language-python">count = 0
+with open(&quot;data/app.log&quot;, encoding=&quot;utf-8&quot;) as f:
+    for line in f:
+        if &quot;payment&quot; in line:
+            count += 1
+print(count)
+</code></pre>
+<pre><code class="language-text">8
+</code></pre>
+<p>Each line ends in <code>\n</code>, the <strong>newline</strong> character. <code>line.strip()</code> removes it, together with spaces at both ends.</p>
+<h2>Write</h2>
+<p>The second argument of <code>open</code> is the <strong>mode</strong>. Without it, you read.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"w"</code></td>
+<td>Writes. An existing file is emptied first.</td>
+</tr>
+<tr>
+<td><code>"a"</code></td>
+<td>Adds to the end of the file.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">from pathlib import Path
+
+Path(&quot;workspace&quot;).mkdir(exist_ok=True)
+
+with open(&quot;workspace/notes.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;Linh&quot;)
+    f.write(&quot;Tuan&quot;)
+    f.write(&quot;\n&quot;)
+with open(&quot;workspace/notes.txt&quot;, &quot;a&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;Nguyễn\n&quot;)
+with open(&quot;workspace/notes.txt&quot;, encoding=&quot;utf-8&quot;) as f:
+    print(repr(f.read()))
+
+with open(&quot;workspace/notes.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;new\n&quot;)
+with open(&quot;workspace/notes.txt&quot;, encoding=&quot;utf-8&quot;) as f:
+    print(repr(f.read()))
+</code></pre>
+<pre><code class="language-text">'LinhTuan\nNguyễn\n'
+'new\n'
+</code></pre>
+<ul>
+<li><code>Path("workspace").mkdir(exist_ok=True)</code> makes the folder, and does nothing if it is already there.</li>
+<li><code>f.write()</code> does not add a newline. That is why <code>Linh</code> and <code>Tuan</code> are stuck together.</li>
+<li><code>f.read()</code> reads the whole file into one piece of text.</li>
+<li>The second <code>"w"</code> threw away everything that was in the file.</li>
+</ul>
+<h2>CSV</h2>
+<p>A <strong>CSV</strong> file is a table as text: a header line, then one line per row, with commas between the values. <code>csv.DictReader</code> gives you one dictionary per row, with the column names as keys.</p>
+<pre><code class="language-python">import csv
+
+with open(&quot;data/listings.csv&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+    row = next(csv.DictReader(f))
+print(row)
+print(repr(row[&quot;price_vnd&quot;]), int(row[&quot;price_vnd&quot;]) * 2)
+print(row[&quot;price_vnd&quot;] * 2)
+</code></pre>
+<pre><code class="language-text">{'listing_id': 'L01', 'name': 'Lotus House 1', 'city': 'Hanoi', 'room_type': 'house', 'price_vnd': '1220000', 'max_guests': '6'}
+'1220000' 2440000
+12200001220000
+</code></pre>
+<p><code>next(...)</code> takes the first row only. Every value is text. <code>int()</code> turns it into a number. Without <code>int()</code>, <code>* 2</code> repeats the text, and there is no error to warn you.</p>
+<p><code>csv.DictWriter</code> writes dictionaries as rows:</p>
+<pre><code class="language-python">import csv
+from pathlib import Path
+
+Path(&quot;workspace&quot;).mkdir(exist_ok=True)
+with open(&quot;workspace/prices.csv&quot;, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+    writer = csv.DictWriter(f, fieldnames=[&quot;listing_id&quot;, &quot;price_vnd&quot;])
+    writer.writeheader()
+    writer.writerows([
+        {&quot;listing_id&quot;: &quot;L01&quot;, &quot;price_vnd&quot;: 1220000},
+        {&quot;listing_id&quot;: &quot;L02&quot;, &quot;price_vnd&quot;: 1650000},
+    ])
+print(Path(&quot;workspace/prices.csv&quot;).read_text(encoding=&quot;utf-8&quot;))
+</code></pre>
+<pre><code class="language-text">listing_id,price_vnd
+L01,1220000
+L02,1650000
+</code></pre>
+<ul>
+<li><code>fieldnames</code> sets the columns and their order.</li>
+<li><code>writeheader()</code> writes the header line. <code>writerows()</code> writes a list of dictionaries.</li>
+<li><code>read_text()</code> reads a whole file from its path.</li>
+</ul>
+<p>Open CSV files with <code>newline=""</code>, for reading and for writing. The <code>csv</code> module then handles the line ends itself.</p>
+<h2>JSON</h2>
+<p><strong>JSON</strong> is text that holds objects <code>{...}</code> and arrays <code>[...]</code> inside each other. <code>data/reviews.json</code> is an array of review objects. <code>json.load</code> turns objects into dictionaries and arrays into lists, at any depth.</p>
+<pre><code class="language-python">import json
+
+with open(&quot;data/reviews.json&quot;, encoding=&quot;utf-8&quot;) as f:
+    reviews = json.load(f)
+print(type(reviews).__name__, type(reviews[0]).__name__)
+print(reviews[1][&quot;guest&quot;])
+print(reviews[1][&quot;tags&quot;][0])
+</code></pre>
+<pre><code class="language-text">list dict
+{'name': 'Trần Minh', 'country': 'Vietnam'}
+good breakfast
+</code></pre>
+<p><code>reviews[1]["guest"]["country"]</code> goes step by step: the second review, then its guest, then the country.</p>
+<p><code>json.dump</code> writes Python data as JSON. Add these lines to the end of the same script:</p>
+<pre><code class="language-python">from pathlib import Path
+
+Path(&quot;workspace&quot;).mkdir(exist_ok=True)
+with open(&quot;workspace/one.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    json.dump(reviews[1], f, ensure_ascii=False, indent=2)
+print(Path(&quot;workspace/one.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+</code></pre>
+<pre><code class="language-text">{
+  &quot;review_id&quot;: 2,
+  &quot;booking_id&quot;: &quot;B0343&quot;,
+  &quot;rating&quot;: 4,
+  &quot;guest&quot;: {
+    &quot;name&quot;: &quot;Trần Minh&quot;,
+    &quot;country&quot;: &quot;Vietnam&quot;
+  },
+  &quot;tags&quot;: [
+    &quot;good breakfast&quot;
+  ]
+}
+</code></pre>
+<p><code>ensure_ascii=False</code> keeps <code>Trần</code> readable. <code>indent=2</code> puts each value on its own line.</p>
+<p><img alt="The same booking in three forms. A CSV line gives a Python dictionary whose nights value is the text '3'. A JSON object gives a dictionary whose nights value is the number 3." src="../../images/stage4/files_csv_json/01_three_forms.png" /></p>
+<p>A CSV file cannot say that <code>3</code> is a number. A JSON file can: <code>3</code> is a number and <code>"3"</code> is text.</p>
+<h2>Worked example</h2>
+<p>Read both kinds of file and look at the types.</p>
+<pre><code class="language-python">import csv
+import json
+
+with open(&quot;data/bookings.csv&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+    rows = list(csv.DictReader(f))
+print(len(rows), rows[0][&quot;booking_id&quot;], repr(rows[0][&quot;nights&quot;]))
+
+with open(&quot;data/reviews.json&quot;, encoding=&quot;utf-8&quot;) as f:
+    reviews = json.load(f)
+print(len(reviews), reviews[0][&quot;guest&quot;][&quot;country&quot;], repr(reviews[0][&quot;rating&quot;]))
+</code></pre>
+<pre><code class="language-text">600 B0001 '3'
+90 Australia 5
+</code></pre>
+<p><code>list(...)</code> keeps all the rows, so you can use them after the file is closed. <code>'3'</code> has quotes because it is text. <code>5</code> has none because it is a number.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Opening with <code>"w"</code> to read.</strong> The file is emptied as soon as it opens. To read, give no mode.</li>
+<li><strong>Splitting CSV lines on commas.</strong> A value can hold a comma. This line is from <code>data/bookings_raw.csv</code>:</li>
+</ul>
+<pre><code class="language-python">import csv
+
+line = 'B0132,L16,guest017@example.com,2026-04-13,1,2, Confirmed,&quot;830,000&quot;'
+print(line.split(&quot;,&quot;))
+print(next(csv.reader([line])))
+</code></pre>
+<pre><code class="language-text">['B0132', 'L16', 'guest017@example.com', '2026-04-13', '1', '2', ' Confirmed', '&quot;830', '000&quot;']
+['B0132', 'L16', 'guest017@example.com', '2026-04-13', '1', '2', ' Confirmed', '830,000']
+</code></pre>
+<p><code>split</code> cut the amount in two. The <code>csv</code> module keeps <code>830,000</code> as one value.</p>
+<ul>
+<li><strong>Forgetting that CSV values are text.</strong> Use <code>int()</code> before you add or compare numbers.</li>
+<li><strong>Running from another folder.</strong> <code>data/app.log</code> is then not found. Run from the course folder.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

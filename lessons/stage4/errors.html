@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Errors: catch and raise</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Errors: catch and raise</h1>
+<p>Real files have bad values in them. This page shows how to handle the errors you expect, and how to stop your script on the ones you do not.</p>
+<h2>An error stops the script</h2>
+<pre><code class="language-python">nights = int(&quot;&quot;)
+print(&quot;done&quot;)
+</code></pre>
+<pre><code class="language-text">Traceback (most recent call last):
+  File &quot;.../workspace/try.py&quot;, line 1, in &lt;module&gt;
+    nights = int(&quot;&quot;)
+ValueError: invalid literal for int() with base 10: ''
+</code></pre>
+<p><code>done</code> never prints. (The folder part of the path is cut here and below.) That is useful. A script that stops is better than one that loads wrong numbers.</p>
+<h2>Catch what you expect</h2>
+<p><code>try</code> runs some code. <code>except</code> says what to do when one kind of error happens. <code>else</code> runs when there was no error.</p>
+<pre><code class="language-python">for text in [&quot;3&quot;, &quot;&quot;, &quot;2&quot;]:
+    try:
+        nights = int(text)
+    except ValueError:
+        print(&quot;not a number:&quot;, repr(text))
+    else:
+        print(&quot;nights:&quot;, nights)
+</code></pre>
+<pre><code class="language-text">nights: 3
+not a number: ''
+nights: 2
+</code></pre>
+<ul>
+<li>Keep <code>try:</code> around the one line that can fail.</li>
+<li>Name the error after <code>except</code>. Here it is <code>ValueError</code>: the value has the right type, but its content is wrong.</li>
+<li>The loop goes on after the bad value.</li>
+</ul>
+<h2>Do not hide the rest</h2>
+<p>A bare <code>except:</code> catches every error. This code has a typo, <code>night</code> for <code>nights</code>:</p>
+<pre><code class="language-python">rows = [{&quot;nights&quot;: &quot;3&quot;}, {&quot;nights&quot;: &quot;2&quot;}]
+total = 0
+for row in rows:
+    try:
+        total += int(row[&quot;night&quot;])
+    except:
+        pass
+print(total)
+</code></pre>
+<pre><code class="language-text">0
+</code></pre>
+<p>The total is wrong and nothing says so. <code>pass</code> means &ldquo;do nothing&rdquo;. <code>except Exception: pass</code> hides the typo in the same way. With <code>except ValueError:</code> instead, the typo shows:</p>
+<pre><code class="language-text">Traceback (most recent call last):
+  File &quot;.../workspace/try.py&quot;, line 5, in &lt;module&gt;
+    total += int(row[&quot;night&quot;])
+                 ~~~^^^^^^^^^
+KeyError: 'night'
+</code></pre>
+<h2>Keep the bad rows</h2>
+<p>Do not drop a bad row in silence. Put it in a list, count the list, and show the count. Silent loss is the worst bug in data work.</p>
+<pre><code class="language-python">rows = [{&quot;id&quot;: &quot;B1&quot;, &quot;nights&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;B2&quot;, &quot;nights&quot;: &quot;&quot;}, {&quot;id&quot;: &quot;B3&quot;, &quot;nights&quot;: &quot;2&quot;}]
+good, bad = [], []
+for row in rows:
+    try:
+        nights = int(row[&quot;nights&quot;])
+    except ValueError as error:
+        bad.append(row[&quot;id&quot;])
+        print(row[&quot;id&quot;], error)
+    else:
+        good.append(nights)
+print(good, bad)
+print(&quot;good:&quot;, len(good), &quot;bad:&quot;, len(bad))
+</code></pre>
+<pre><code class="language-text">B2 invalid literal for int() with base 10: ''
+[3, 2] ['B2']
+good: 2 bad: 1
+</code></pre>
+<ul>
+<li><code>good, bad = [], []</code> makes two empty lists.</li>
+<li><code>as error</code> gives the error a name, so you can print its message.</li>
+</ul>
+<p>The picture adds two rows to this example. <code>B4</code> is one more good row. <code>B5</code> has no <code>nights</code> key at all. That is not a bad value but a broken file, so <code>except ValueError</code> does not catch it and the script stops.</p>
+<p><img alt="Five booking rows go into try int(). B1, B3 and B4 come out as good rows. B2, with an empty value, drops into a tray of bad rows with its reason. B5 has no nights key, raises KeyError and stops the script." src="../../images/stage4/errors/01_bad_rows_tray.png" /></p>
+<h2>Raise your own</h2>
+<p><code>raise</code> makes an error yourself. Use it when the input is wrong and the script must not go on.</p>
+<pre><code class="language-python">def nightly_price(amount, nights):
+    if nights &lt;= 0:
+        raise ValueError(f&quot;nights must be 1 or more, got {nights}&quot;)
+    return amount // nights
+
+
+print(nightly_price(4950000, 3))
+print(nightly_price(4950000, 0))
+print(&quot;done&quot;)
+</code></pre>
+<pre><code class="language-text">1650000
+Traceback (most recent call last):
+  File &quot;.../workspace/try.py&quot;, line 8, in &lt;module&gt;
+    print(nightly_price(4950000, 0))
+          ~~~~~~~~~~~~~^^^^^^^^^^^^
+  File &quot;.../workspace/try.py&quot;, line 3, in nightly_price
+    raise ValueError(f&quot;nights must be 1 or more, got {nights}&quot;)
+ValueError: nights must be 1 or more, got 0
+</code></pre>
+<p><code>raise</code> stops the function at that line. The caller gets the error, and it stops too unless it catches <code>ValueError</code>. Write a message that says what to fix.</p>
+<h2>Common errors</h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>A line that causes it</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ValueError</code></td>
+<td><code>int("two")</code></td>
+<td><code>invalid literal for int() with base 10: 'two'</code></td>
+</tr>
+<tr>
+<td><code>KeyError</code></td>
+<td><code>{"nights": 3}["night"]</code></td>
+<td><code>'night'</code></td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td><code>"3" + 1</code></td>
+<td><code>can only concatenate str (not "int") to str</code></td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td><code>open("data/booking.csv")</code></td>
+<td><code>[Errno 2] No such file or directory: 'data/booking.csv'</code></td>
+</tr>
+<tr>
+<td><code>IndexError</code></td>
+<td><code>["a", "b"][2]</code></td>
+<td><code>list index out of range</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A bare <code>except:</code>.</strong> It hides typos and missing columns. Name the error you expect.</li>
+<li><strong>A large <code>try</code> block.</strong> You then cannot tell which line failed. Keep it to one line.</li>
+<li><strong><code>pass</code> in <code>except</code>.</strong> The bad row is lost. Keep it in a list and show the count.</li>
+<li><strong>Catching <code>KeyError</code> to get past a missing column.</strong> A missing column means the file is wrong. Let the script stop.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

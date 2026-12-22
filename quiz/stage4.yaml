@@ -1,0 +1,113 @@
+topic: stage4
+questions:
+  - id: stage4_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `with open(path, encoding=\"utf-8\") as f:` promise?"
+    options:
+      a: "The file is closed after the block, also when an error happens"
+      b: "An error inside the block is caught and the script goes on as before"
+      c: "The file is created first if there is no file at that path"
+      d: "The whole file is loaded into memory before the block starts"
+    answer: a
+    explanation: |
+      `with` closes the file when the block ends, however it ends. It does not catch the error: the script still stops unless you use `try`.
+    related_item: files_csv_json
+
+  - id: stage4_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`notes.txt` holds 10 lines. You run `open(\"notes.txt\", \"w\", encoding=\"utf-8\")`. What happens to the 10 lines?"
+    options:
+      a: "They stay, and new text goes after the last line"
+      b: "They are removed as soon as the file is opened"
+      c: "They stay until the first call to `f.write()`"
+      d: "Python raises an error because the file exists"
+    answer: b
+    explanation: |
+      Mode `"w"` empties an existing file when it opens it, even if you never write. Mode `"a"` adds to the end.
+    related_item: read_log
+
+  - id: stage4_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Why do you pass `encoding=\"utf-8\"` when you open a text file?"
+    options:
+      a: "It makes Python read a large file faster"
+      b: "It closes the file when an error happens"
+      c: "Names like Nguyễn read correctly"
+      d: "It turns the numbers in the file into Python numbers"
+    answer: c
+    explanation: |
+      The encoding says how letters are stored as bytes. Without it, Python uses the system's setting, and on some systems that is not UTF-8.
+    related_item: files_csv_json
+
+  - id: stage4_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A CSV file has the line `B0001,3` under the header `booking_id,nights`. With `csv.DictReader`, what is `row[\"nights\"]`?"
+    options:
+      a: "The whole number `3`"
+      b: "The decimal number `3.0`"
+      c: "A list that holds `3`"
+      d: "The text `'3'`"
+    answer: d
+    explanation: |
+      Every value from `csv.DictReader` is text. Use `int(row["nights"])` before you add or compare it.
+    related_item: csv_rows
+
+  - id: stage4_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A file holds `[{\"rating\": 5}, {\"rating\": 4}]`. What does `json.load(f)` return?"
+    options:
+      a: "A list of dictionaries"
+      b: "A dictionary of lists"
+      c: "A list of texts, one per object"
+      d: "One text with the whole file"
+    answer: a
+    explanation: |
+      `json.load` turns an array `[...]` into a list and an object `{...}` into a dictionary, at any depth. Numbers stay numbers.
+    related_item: review_rows
+
+  - id: stage4_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`int(row[\"nights\"])` can fail on a value such as `\"two\"`. A missing `nights` column must still stop the script. Which line do you write after `try:`?"
+    options:
+      a: "`except:`"
+      b: "`except ValueError:`"
+      c: "`except KeyError:`"
+      d: "`except (ValueError, KeyError):`"
+    answer: b
+    explanation: |
+      `int("two")` raises `ValueError`. A missing column raises `KeyError`, which `except ValueError:` does not catch. A bare `except:` hides both, and so does a line that names both errors.
+    related_item: skip_bad_rows
+
+  - id: stage4_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why is a bare `except:` with `pass` dangerous?"
+    options:
+      a: "It makes every loop around it run much slower"
+      b: "It catches only `ValueError` and lets the rest through"
+      c: "It hides errors you did not expect, such as a typo"
+      d: "It stops the script at the first bad value in a file"
+    answer: c
+    explanation: |
+      A bare `except:` catches every error. A misspelled column name then disappears, and the total is wrong with no message.
+    related_item: errors
+
+  - id: stage4_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A function runs `raise ValueError(\"no rows\")`. The caller has no `try`. What happens?"
+    options:
+      a: "The function returns `None` and the caller goes on"
+      b: "The function returns the text `no rows` to the caller"
+      c: "Python prints `no rows` and then runs the next line"
+      d: "The script stops and shows the error with its text"
+    answer: d
+    explanation: |
+      `raise` leaves the function at once with an error. If nothing catches it, the script stops and prints a traceback that ends with `ValueError: no rows`.
+    related_item: check_columns
