@@ -21,6 +21,6 @@ line(1420,560,1440,740); line(1440,740,1920,740); line(1920,740,1940,560);
 text('B2  ""',1680,635,44); text('not a whole number',1680,695,40,'middle',GREY);
 
 arrow([[575,640],[720,720],[970,760],[970,880]],{stroke:BLUE});
-text('KeyError: except ValueError does not catch it',120,850,42,'start',BLUE);
+lines(['KeyError: except ValueError','does not catch it'],120,830,42,55,'start',BLUE);
 rect(720,900,500,110); text('the script stops',970,975,52);
 signature();

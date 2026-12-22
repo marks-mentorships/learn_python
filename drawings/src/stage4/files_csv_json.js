@@ -1,7 +1,6 @@
 // size: 2000x1200
 // out: images/stage4/files_csv_json/01_three_forms.png
 // Reader gets: CSV and JSON both become a dictionary, but CSV gives the text '3' and JSON gives the number 3.
-text('one booking, three forms',1000,90,70);
 text('a CSV line',480,215,50);
 rect(80,250,800,230);
 lines(['booking_id,nights','B0001,3'],130,335,44,85);

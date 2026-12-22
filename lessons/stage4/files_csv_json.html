@@ -76,7 +76,7 @@ print(count)
 <tbody>
 <tr>
 <td><code>"w"</code></td>
-<td>Writes. An existing file is emptied first.</td>
+<td>Writes. Creates the file if it is not there. An existing file is emptied first.</td>
 </tr>
 <tr>
 <td><code>"a"</code></td>
@@ -156,11 +156,11 @@ L02,1650000
 
 with open(&quot;data/reviews.json&quot;, encoding=&quot;utf-8&quot;) as f:
     reviews = json.load(f)
-print(type(reviews).__name__, type(reviews[0]).__name__)
+print(type(reviews), type(reviews[0]))
 print(reviews[1][&quot;guest&quot;])
 print(reviews[1][&quot;tags&quot;][0])
 </code></pre>
-<pre><code class="language-text">list dict
+<pre><code class="language-text">&lt;class 'list'&gt; &lt;class 'dict'&gt;
 {'name': 'Trần Minh', 'country': 'Vietnam'}
 good breakfast
 </code></pre>

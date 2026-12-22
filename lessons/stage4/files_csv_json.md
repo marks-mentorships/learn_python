@@ -78,7 +78,7 @@ The second argument of `open` is the **mode**. Without it, you read.
 
 | Mode | What it does |
 |---|---|
-| `"w"` | Writes. An existing file is emptied first. |
+| `"w"` | Writes. Creates the file if it is not there. An existing file is emptied first. |
 | `"a"` | Adds to the end of the file. |
 
 ```python
@@ -171,13 +171,13 @@ import json
 
 with open("data/reviews.json", encoding="utf-8") as f:
     reviews = json.load(f)
-print(type(reviews).__name__, type(reviews[0]).__name__)
+print(type(reviews), type(reviews[0]))
 print(reviews[1]["guest"])
 print(reviews[1]["tags"][0])
 ```
 
 ```text
-list dict
+<class 'list'> <class 'dict'>
 {'name': 'Trần Minh', 'country': 'Vietnam'}
 good breakfast
 ```
