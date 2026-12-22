@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Joins and groups</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Joins and groups</h1>
+<h2>From SQL to pandas</h2>
+<p>You know these already. pandas has its own name for each.</p>
+<table>
+<thead>
+<tr>
+<th>SQL</th>
+<th>pandas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE</code></td>
+<td>a filter: <code>df[condition]</code></td>
+</tr>
+<tr>
+<td><code>JOIN</code></td>
+<td><code>.merge()</code></td>
+</tr>
+<tr>
+<td><code>GROUP BY</code></td>
+<td><code>.groupby()</code></td>
+</tr>
+<tr>
+<td><code>ORDER BY</code></td>
+<td><code>.sort_values()</code></td>
+</tr>
+</tbody>
+</table>
+<h2><code>merge</code></h2>
+<p><code>bookings</code> has a <code>listing_id</code> but no city. The city is in <code>listings</code>. Here are two small tables:</p>
+<pre><code class="language-python">import pandas as pd
+
+bookings = pd.DataFrame({&quot;booking_id&quot;: [&quot;B1&quot;, &quot;B2&quot;, &quot;B3&quot;], &quot;listing_id&quot;: [&quot;L1&quot;, &quot;L2&quot;, &quot;L1&quot;], &quot;amount_vnd&quot;: [900, 400, 600]})
+listings = pd.DataFrame({&quot;listing_id&quot;: [&quot;L1&quot;, &quot;L2&quot;], &quot;city&quot;: [&quot;Hue&quot;, &quot;Hanoi&quot;]})
+joined = bookings.merge(listings, on=&quot;listing_id&quot;, how=&quot;left&quot;)
+print(joined)
+</code></pre>
+<pre><code class="language-text">  booking_id listing_id  amount_vnd   city
+0         B1         L1         900    Hue
+1         B2         L2         400  Hanoi
+2         B3         L1         600    Hue
+</code></pre>
+<ul>
+<li><code>on="listing_id"</code> is the column to match, like <code>ON</code> in SQL.</li>
+<li><code>how="left"</code> keeps every row of the left table, <code>bookings</code>. A booking without a match gets <code>NaN</code> (no value) as its city.</li>
+<li>The default is <code>how="inner"</code>. It drops bookings without a match, and it says nothing.</li>
+</ul>
+<h2>Guard the join</h2>
+<p>If a listing appears twice in <code>listings</code>, each of its bookings appears twice in the result. Revenue grows, and there is no error.</p>
+<pre><code class="language-python">twice = pd.concat([listings, listings.head(1)])
+print(len(bookings), len(bookings.merge(twice, on=&quot;listing_id&quot;, how=&quot;left&quot;)))
+</code></pre>
+<pre><code class="language-text">3 5
+</code></pre>
+<p><code>pd.concat</code> stacks tables. Here it adds a second row for <code>L1</code>. Three bookings became five rows.</p>
+<p><code>validate="many_to_one"</code> says: many bookings may point at one listing, but each <code>listing_id</code> must be only once in the right table. If not, pandas stops:</p>
+<pre><code class="language-python">bookings.merge(twice, on=&quot;listing_id&quot;, how=&quot;left&quot;, validate=&quot;many_to_one&quot;)
+</code></pre>
+<p>The last line of the error is shown below, followed by the repeated ids:</p>
+<pre><code class="language-text">pandas.errors.MergeError: Merge keys are not unique in right dataset; not a many-to-one merge
+</code></pre>
+<p>Also compare the row count before and after a join. It costs one line.</p>
+<h2><code>groupby</code> and <code>agg</code></h2>
+<p><code>groupby</code> puts the rows with the same value together. <code>agg</code> makes one row per group:</p>
+<pre><code class="language-python">joined = bookings.merge(listings, on=&quot;listing_id&quot;, how=&quot;left&quot;, validate=&quot;many_to_one&quot;)
+totals = joined.groupby(&quot;city&quot;, as_index=False).agg(stays=(&quot;booking_id&quot;, &quot;count&quot;), revenue_vnd=(&quot;amount_vnd&quot;, &quot;sum&quot;))
+print(totals)
+</code></pre>
+<pre><code class="language-text">    city  stays  revenue_vnd
+0  Hanoi      1          400
+1    Hue      2         1500
+</code></pre>
+<p>Each part of <code>agg</code> reads <code>new_name=("column", "function")</code>. So <code>revenue_vnd=("amount_vnd", "sum")</code> is <code>SUM(amount_vnd) AS revenue_vnd</code>.</p>
+<p><img alt="Three bookings and two listings are joined on listing_id. The joined rows go into two groups, Hue and Hanoi, and each group becomes one result row: Hanoi 1 stay 400, Hue 2 stays 1500." src="../../images/stage5/joins_and_groups/01_join_then_group.png" /></p>
+<p>The groups come out in alphabetical order. For another order, sort the result and number the rows again:</p>
+<pre><code class="language-python">print(totals.sort_values(&quot;revenue_vnd&quot;, ascending=False).reset_index(drop=True))
+</code></pre>
+<pre><code class="language-text">    city  stays  revenue_vnd
+0    Hue      2         1500
+1  Hanoi      1          400
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>No <code>as_index=False</code>.</strong> The group column becomes the index, not a normal column.</li>
+<li><strong>Filtering after the sum.</strong> Remove the cancelled bookings before <code>groupby</code>. After it, the <code>status</code> column is gone.</li>
+<li><strong>Forgetting <code>how="left"</code>.</strong> Rows without a match disappear.</li>
+<li><strong>No <code>validate</code>.</strong> A repeated listing makes revenue too high.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

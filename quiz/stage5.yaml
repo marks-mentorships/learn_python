@@ -1,0 +1,113 @@
+topic: stage5
+questions:
+  - id: stage5_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In pandas, what is a Series?"
+    options:
+      a: "One column of values with one type"
+      b: "One row of a table, with mixed types"
+      c: "A list of several DataFrames read from files"
+      d: "A CSV file on disk"
+    answer: a
+    explanation: |
+      A DataFrame is a table. Each of its columns is a Series: a list of values with one type.
+    related_item: dataframes
+
+  - id: stage5_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `parse_dates=[\"check_in\"]` change in `pd.read_csv`?"
+    options:
+      a: "It sorts the rows by `check_in`, oldest first"
+      b: "`check_in` is read as dates instead of text"
+      c: "It removes rows with a bad `check_in`"
+      d: "It rewrites the dates in the CSV file on disk"
+    answer: b
+    explanation: |
+      Without it, `check_in` has the type `str`. With it, the type is a `datetime64` type, so you can add days to it. The file does not change.
+    related_item: load_frame
+
+  - id: stage5_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does `df[(df[\"status\"] == \"confirmed\") & (df[\"nights\"] >= 3)]` use `&` and parentheses?"
+    options:
+      a: "`and` works too, but it is much slower on big tables"
+      b: "The parentheses only make the line easier to read"
+      c: "`&` works row by row, and it binds tighter than `==`"
+      d: "`&` means OR, so each side needs its own group"
+    answer: c
+    explanation: |
+      `and` needs a single True or False, so it raises `ValueError` on a column. `&` compares row by row. Python runs `&` before `==` and `>=`, so each condition needs parentheses.
+    related_item: top_stays
+
+  - id: stage5_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In pandas 3, what does `df[df[\"status\"] == \"cancelled\"][\"amount_vnd\"] = 0` do to `df`?"
+    options:
+      a: "It sets the amount to 0 in the cancelled rows"
+      b: "It sets every amount in the table to 0"
+      c: "It stops the program with an exception"
+      d: "Nothing: it changes a temporary copy"
+    answer: d
+    explanation: |
+      The first step makes a temporary copy, and the second step changes only that copy. pandas prints a `ChainedAssignmentError` warning and the program goes on.
+    related_item: change_with_loc
+
+  - id: stage5_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You want to change `amount_vnd` only in the rows of `df` where `nights` is 1. Which line does it?"
+    options:
+      a: "`df.loc[df[\"nights\"] == 1, \"amount_vnd\"] = 0`"
+      b: "`df[df[\"nights\"] == 1][\"amount_vnd\"] = 0`"
+      c: "`df[\"amount_vnd\"] = 0`"
+      d: "`df.loc[df[\"nights\"] == 1].loc[:, \"amount_vnd\"] = 0`"
+    answer: a
+    explanation: |
+      `.loc[rows, "column"]` names rows and column in one step. Option b and option d change a temporary copy, because they work in two steps. Option c changes every row.
+    related_item: change_with_loc
+
+  - id: stage5_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `bookings.merge(listings, on=\"listing_id\", how=\"left\")` keep?"
+    options:
+      a: "Only the bookings that have a listing"
+      b: "Every booking, matched or not"
+      c: "Every listing, even one without bookings"
+      d: "Only the bookings without a listing"
+    answer: b
+    explanation: |
+      `how="left"` keeps every row of the left table. A booking without a match gets no value in the listing columns. The default, `how="inner"`, drops it.
+    related_item: joins_and_groups
+
+  - id: stage5_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `validate=\"many_to_one\"` in `merge` protect you from?"
+    options:
+      a: "Bookings that have no matching listing in the table"
+      b: "Two bookings that point at the same listing"
+      c: "A repeated listing that counts bookings twice"
+      d: "Amounts that are stored as text"
+    answer: c
+    explanation: |
+      Each `listing_id` must be only once in the right table. If one is repeated, pandas raises `MergeError` instead of doubling rows. Many bookings for one listing are fine.
+    related_item: revenue_by_city
+
+  - id: stage5_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `pd.to_numeric(pd.Series([\"830000\", \"6,500,000\"]), errors=\"coerce\")` do with `\"6,500,000\"`?"
+    options:
+      a: "It removes the commas and returns 6500000"
+      b: "It raises `ValueError` and stops"
+      c: "It keeps the text as it is"
+      d: "It puts a missing value (`NaN`) there"
+    answer: d
+    explanation: |
+      `errors="coerce"` turns a value that is not a number into `NaN`, with no warning. A comma makes the text not a number, so remove the commas first and count the missing values after.
+    related_item: clean_bookings

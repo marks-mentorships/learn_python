@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cleaning a raw file</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Cleaning a raw file</h1>
+<p><code>data/bookings_raw.csv</code> holds the same bookings as <code>data/bookings.csv</code>, but damaged. There are five usual problems. You find them first, then repair them one by one.</p>
+<h2>Look first</h2>
+<pre><code class="language-python">import pandas as pd
+
+raw = pd.read_csv(&quot;data/bookings_raw.csv&quot;)
+print(len(raw))
+print(raw.dtypes)
+</code></pre>
+<pre><code class="language-text">620
+booking_id         str
+listing_id         str
+guest_email        str
+check_in           str
+nights         float64
+guests           int64
+status             str
+amount_vnd         str
+dtype: object
+</code></pre>
+<p><code>amount_vnd</code> should be a whole number, but it is <code>str</code>. One value with a comma turns the whole column into text. <code>nights</code> is <code>float64</code>, a decimal number, because some values are missing.</p>
+<pre><code class="language-python">print(raw[&quot;status&quot;].value_counts())
+print(raw.isna().sum())
+print(raw.duplicated().sum())
+</code></pre>
+<pre><code class="language-text">status
+confirmed     420
+cancelled      83
+pending        57
+ Confirmed     20
+confirmed      16
+CONFIRMED      11
+CANCELLED       8
+PENDING         5
+Name: count, dtype: int64
+booking_id      0
+listing_id      0
+guest_email     0
+check_in        0
+nights         15
+guests          0
+status          0
+amount_vnd      0
+dtype: int64
+20
+</code></pre>
+<ul>
+<li><code>.value_counts()</code> counts each different value. Here three statuses are written in eight ways.</li>
+<li><code>.isna()</code> marks missing values. <code>.sum()</code> counts them per column.</li>
+<li><code>.duplicated()</code> marks a row that is equal to an earlier row in every column.</li>
+</ul>
+<h2>Repeated rows</h2>
+<p><code>drop_duplicates()</code> removes those rows:</p>
+<pre><code class="language-python">df = raw.drop_duplicates().copy()
+print(len(df))
+</code></pre>
+<pre><code class="language-text">600
+</code></pre>
+<h2>Messy text</h2>
+<p><code>.str</code> runs a string method on every row. <code>strip</code> removes spaces at the ends. <code>lower</code> makes lowercase:</p>
+<pre><code class="language-python">df[&quot;status&quot;] = df[&quot;status&quot;].str.strip().str.lower()
+print(df[&quot;status&quot;].value_counts())
+</code></pre>
+<pre><code class="language-text">status
+confirmed    453
+cancelled     86
+pending       61
+Name: count, dtype: int64
+</code></pre>
+<h2>Numbers stored as text</h2>
+<p>Remove the commas, then turn the text into numbers with <code>pd.to_numeric</code>:</p>
+<pre><code class="language-python">print(df[&quot;amount_vnd&quot;].head(3).tolist())
+df[&quot;amount_vnd&quot;] = pd.to_numeric(df[&quot;amount_vnd&quot;].str.replace(&quot;,&quot;, &quot;&quot;))
+print(df[&quot;amount_vnd&quot;].dtype)
+</code></pre>
+<pre><code class="language-text">['6500000', '830000', '3300000']
+int64
+</code></pre>
+<p><code>pd.to_numeric</code> stops with an error at a value that is not a number. With <code>errors="coerce"</code>, it puts a missing value there instead and goes on:</p>
+<pre><code class="language-python">amounts = pd.Series([&quot;830000&quot;, &quot;6,500,000&quot;])
+print(pd.to_numeric(amounts, errors=&quot;coerce&quot;))
+</code></pre>
+<pre><code class="language-text">0    830000.0
+1         NaN
+dtype: float64
+</code></pre>
+<p>The second amount was a good number with commas. Now it is <code>NaN</code>, with no warning.</p>
+<h2>Dates</h2>
+<p><code>pd.to_datetime</code> turns text into dates. <code>format</code> says how the text looks: year, month, day.</p>
+<pre><code class="language-python">dates = pd.Series([&quot;2026-05-23&quot;, &quot;not given&quot;])
+print(pd.to_datetime(dates, format=&quot;%Y-%m-%d&quot;, errors=&quot;coerce&quot;))
+</code></pre>
+<pre><code class="language-text">0   2026-05-23
+1          NaT
+dtype: datetime64[us]
+</code></pre>
+<p>A bad date becomes <code>NaT</code>, the missing value for dates.</p>
+<pre><code class="language-python">df[&quot;check_in&quot;] = pd.to_datetime(df[&quot;check_in&quot;], format=&quot;%Y-%m-%d&quot;, errors=&quot;coerce&quot;)
+print(df[&quot;check_in&quot;].isna().sum())
+</code></pre>
+<pre><code class="language-text">8
+</code></pre>
+<h2>Missing values</h2>
+<p><code>dropna(subset=[...])</code> removes the rows that miss a value in one of those columns. <code>fillna(value)</code> fills the gaps with a value. Which one is right is a business question. Here a booking without nights or a date is not usable, so we remove it.</p>
+<pre><code class="language-python">df = df.dropna(subset=[&quot;nights&quot;, &quot;check_in&quot;])
+df[&quot;nights&quot;] = df[&quot;nights&quot;].astype(&quot;int64&quot;)
+print(len(df), df[&quot;nights&quot;].dtype)
+</code></pre>
+<pre><code class="language-text">577 int64
+</code></pre>
+<p><code>.astype("int64")</code> changes the type to whole numbers. Do it after you remove the missing values. A missing value cannot be a whole number of this type, so pandas raises an error.</p>
+<h2>Count what you drop</h2>
+<p>Print the row count after each step. Then you can say where every row went.</p>
+<p><img alt="A funnel for bookings_raw.csv: 620 rows, minus 20 repeated rows leaves 600, minus 15 without nights leaves 585, minus 8 without a date leaves 577 clean rows." src="../../images/stage5/cleaning/01_row_funnel.png" /></p>
+<p><code>errors="coerce"</code> without a count hides problems. Count the missing values right after you use it.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>errors="coerce"</code> before removing commas.</strong> Good amounts become <code>NaN</code>.</li>
+<li><strong>Calling a method and not storing the result.</strong> <code>df.dropna(...)</code> leaves <code>df</code> as it was. Write <code>df = df.dropna(...)</code>.</li>
+<li><strong>Forgetting <code>.str</code>.</strong> A column has no <code>.lower()</code>. Write <code>.str.lower()</code>, and use <code>.str</code> again for each string method.</li>
+<li><strong>Changing the raw table.</strong> Keep <code>raw</code> as it is and work on a copy. Then you can compare.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

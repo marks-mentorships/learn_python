@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DataFrames</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>DataFrames</h1>
+<h2>A table in one variable</h2>
+<p><strong>pandas</strong> is a Python library for tables. A <strong>DataFrame</strong> is one table with rows and named columns. Each column is a <strong>Series</strong>: a list of values with one type. <code>pd</code> is the usual short name for pandas.</p>
+<h2>Load and look</h2>
+<p>Put the code on this page in your own file, or type it at the <code>&gt;&gt;&gt;</code> prompt of <code>python</code>. Run it from the course folder.</p>
+<pre><code class="language-python">import pandas as pd
+
+bookings = pd.read_csv(&quot;data/bookings.csv&quot;, parse_dates=[&quot;check_in&quot;])
+print(bookings.shape)
+print(bookings[[&quot;booking_id&quot;, &quot;check_in&quot;, &quot;nights&quot;, &quot;amount_vnd&quot;]].head())
+</code></pre>
+<pre><code class="language-text">(600, 8)
+  booking_id   check_in  nights  amount_vnd
+0      B0001 2026-01-18       3     4950000
+1      B0002 2026-03-01      10    17700000
+2      B0003 2026-02-11       3     2760000
+3      B0004 2026-06-24       2     1880000
+4      B0005 2026-03-04       1     1230000
+</code></pre>
+<ul>
+<li><code>read_csv</code> reads the file into a DataFrame.</li>
+<li><code>parse_dates=["check_in"]</code> turns that column into real dates. Without it, <code>check_in</code> is text.</li>
+<li><code>.shape</code> is (rows, columns).</li>
+<li><code>.head()</code> gives the first five rows.</li>
+<li>A list of names inside the brackets picks those columns. That is why there are two pairs of brackets.</li>
+</ul>
+<p><code>.dtypes</code> shows the type of each column:</p>
+<pre><code class="language-python">print(bookings.dtypes)
+</code></pre>
+<pre><code class="language-text">booking_id                str
+listing_id                str
+guest_email               str
+check_in       datetime64[us]
+nights                  int64
+guests                  int64
+status                    str
+amount_vnd              int64
+dtype: object
+</code></pre>
+<p><code>str</code> is text. <code>int64</code> is a whole number. <code>datetime64[us]</code> is a date with a time. The last line, <code>dtype: object</code>, describes this printed list and not one of your columns.</p>
+<h2>Whole columns at once</h2>
+<p>One line of math works on every row. You do not write a loop.</p>
+<pre><code class="language-python">first = bookings.head(3).copy()
+first[&quot;price_per_night&quot;] = first[&quot;amount_vnd&quot;] / first[&quot;nights&quot;]
+print(first[[&quot;booking_id&quot;, &quot;nights&quot;, &quot;amount_vnd&quot;, &quot;price_per_night&quot;]])
+</code></pre>
+<pre><code class="language-text">  booking_id  nights  amount_vnd  price_per_night
+0      B0001       3     4950000        1650000.0
+1      B0002      10    17700000        1770000.0
+2      B0003       3     2760000         920000.0
+</code></pre>
+<p><code>first["price_per_night"] = ...</code> adds a new column. <code>.copy()</code> makes <code>first</code> a table of its own, so <code>bookings</code> stays as it is.</p>
+<p>A column of day counts becomes a column of time spans with <code>pd.to_timedelta</code>. A date plus a time span is a date:</p>
+<pre><code class="language-python">first[&quot;check_out&quot;] = first[&quot;check_in&quot;] + pd.to_timedelta(first[&quot;nights&quot;], unit=&quot;D&quot;)
+print(first[[&quot;check_in&quot;, &quot;nights&quot;, &quot;check_out&quot;]])
+</code></pre>
+<pre><code class="language-text">    check_in  nights  check_out
+0 2026-01-18       3 2026-01-21
+1 2026-03-01      10 2026-03-11
+2 2026-02-11       3 2026-02-14
+</code></pre>
+<h2>Filter and sort</h2>
+<p>A comparison on a column gives one <code>True</code> or <code>False</code> per row. Put that column inside the brackets and you keep the <code>True</code> rows. It is the <code>WHERE</code> of pandas.</p>
+<p><img alt="Five bookings with their index numbers 0 to 4. A column of True and False values for nights == 3 stands next to them. The two True rows move into a smaller table and keep index numbers 0 and 2." src="../../images/stage5/dataframes/01_boolean_filter.png" /></p>
+<p>For two conditions, use <code>&amp;</code> (and) or <code>|</code> (or). Put parentheses around <strong>each</strong> condition:</p>
+<pre><code class="language-python">long_stays = bookings[(bookings[&quot;status&quot;] == &quot;confirmed&quot;) &amp; (bookings[&quot;nights&quot;] &gt;= 10)]
+print(len(long_stays))
+print(long_stays[[&quot;booking_id&quot;, &quot;nights&quot;, &quot;amount_vnd&quot;]].head(3))
+</code></pre>
+<pre><code class="language-text">12
+   booking_id  nights  amount_vnd
+1       B0002      10    17700000
+5       B0006      10     9900000
+13      B0014      10     8200000
+</code></pre>
+<p>Without the parentheses, Python joins <code>"confirmed" &amp; bookings["nights"]</code> first, and you get an error.</p>
+<p><code>sort_values</code> is <code>ORDER BY</code>. Give a list of columns and one <code>True</code> or <code>False</code> for each. <code>False</code> means highest first:</p>
+<pre><code class="language-python">ranked = long_stays.sort_values([&quot;amount_vnd&quot;, &quot;booking_id&quot;], ascending=[False, True])
+print(ranked[[&quot;booking_id&quot;, &quot;amount_vnd&quot;]].head(3))
+</code></pre>
+<pre><code class="language-text">    booking_id  amount_vnd
+210      B0211    18200000
+1        B0002    17700000
+101      B0102    16500000
+</code></pre>
+<h2>Change some rows with <code>.loc</code></h2>
+<p><code>.loc[rows, "column"]</code> names the rows and the column in one step. Use it to change values:</p>
+<pre><code class="language-python">table = pd.DataFrame({&quot;status&quot;: [&quot;confirmed&quot;, &quot;cancelled&quot;], &quot;amount_vnd&quot;: [900, 500]})
+table.loc[table[&quot;status&quot;] == &quot;cancelled&quot;, &quot;amount_vnd&quot;] = 0
+print(table)
+</code></pre>
+<pre><code class="language-text">      status  amount_vnd
+0  confirmed         900
+1  cancelled           0
+</code></pre>
+<p>Two steps do not work. This first picks rows, then sets a column on what came out:</p>
+<pre><code class="language-python">table = pd.DataFrame({&quot;status&quot;: [&quot;confirmed&quot;, &quot;cancelled&quot;], &quot;amount_vnd&quot;: [900, 500]})
+table[table[&quot;status&quot;] == &quot;cancelled&quot;][&quot;amount_vnd&quot;] = 0
+print(table)
+</code></pre>
+<p>The first step made a temporary copy. pandas changes the copy and throws it away. It prints a warning that starts like this, and the program goes on:</p>
+<pre><code class="language-text">ChainedAssignmentError: A value is being set on a copy of a DataFrame or Series through chained assignment.
+</code></pre>
+<p><code>table</code> is as it was:</p>
+<pre><code class="language-text">      status  amount_vnd
+0  confirmed         900
+1  cancelled         500
+</code></pre>
+<h2>The index</h2>
+<p>The numbers on the left are the <strong>index</strong>. They are labels, not positions. A filtered table keeps the old labels, so there are gaps:</p>
+<pre><code class="language-python">three = bookings.head(5)
+three = three[three[&quot;nights&quot;] == 3]
+print(three[[&quot;booking_id&quot;, &quot;nights&quot;]])
+print(three.reset_index(drop=True)[[&quot;booking_id&quot;, &quot;nights&quot;]])
+</code></pre>
+<pre><code class="language-text">  booking_id  nights
+0      B0001       3
+2      B0003       3
+  booking_id  nights
+0      B0001       3
+1      B0003       3
+</code></pre>
+<p><code>.reset_index(drop=True)</code> numbers the rows again from 0. <code>drop=True</code> throws the old numbers away instead of keeping them as a column.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>and</code> instead of <code>&amp;</code>.</strong> <code>and</code> needs one <code>True</code> or <code>False</code>, and a column has many. You get <code>ValueError: The truth value of a Series is ambiguous.</code> The same goes for <code>or</code> and <code>|</code>.</li>
+<li><strong>Missing parentheses</strong> around a condition.</li>
+<li><strong><code>df[rows]["column"] = value</code>.</strong> It changes nothing. Use <code>df.loc[rows, "column"] = value</code>.</li>
+<li><strong>Changing the table a caller passed in.</strong> Inside a function, start with <code>df = df.copy()</code>.</li>
+<li><strong>Forgetting that most methods return a new table.</strong> <code>df.sort_values(...)</code> leaves <code>df</code> unsorted. Store the result.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
