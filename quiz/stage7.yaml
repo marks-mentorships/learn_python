@@ -1,0 +1,113 @@
+topic: stage7
+questions:
+  - id: stage7_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In `http://127.0.0.1:8642/bookings?page=2`, which part is `/bookings`?"
+    options:
+      a: "The port"
+      b: "The path"
+      c: "The host, or computer"
+      d: "The parameters"
+    answer: b
+    explanation: |
+      The path says what you ask for. `127.0.0.1` is the host, `8642` is the port, and `?page=2` holds the parameters.
+    related_item: http_requests
+
+  - id: stage7_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "An API answers with status 401. What does it tell you?"
+    options:
+      a: "The server is too busy to answer right now"
+      b: "The thing you asked for does not exist"
+      c: "The token is missing or wrong"
+      d: "The request worked"
+    answer: c
+    explanation: |
+      401 means the server does not accept who you are. 404 means "not found", 503 means the server cannot answer right now, and 200 means it worked.
+    related_item: send_token
+
+  - id: stage7_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Why do you pass `timeout=10` to `requests.get`?"
+    options:
+      a: "So the script cannot wait for ever"
+      b: "So the request is sent again after 10 seconds"
+      c: "So the server has to answer faster than usual"
+      d: "So the script pauses 10 seconds before it sends"
+    answer: a
+    explanation: |
+      Without a timeout, `requests` can wait for ever. With one, you get an error that you can see. It does not send the request again.
+    related_item: get_listing
+
+  - id: stage7_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `response.raise_for_status()` do?"
+    options:
+      a: "Sends the request again when the server is busy"
+      b: "Returns the status code as a number"
+      c: "Raises an error for any status, also 200"
+      d: "Raises `HTTPError` for a 4xx or 5xx status"
+    answer: d
+    explanation: |
+      For 200 it does nothing. For 4xx and 5xx it raises `HTTPError`, so an error body is not treated as data. The number is in `response.status_code`.
+    related_item: get_listing
+
+  - id: stage7_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why use `params={\"month\": \"2026-03\"}` and not write `?month=2026-03` into the URL yourself?"
+    options:
+      a: "`requests` encodes special characters for you"
+      b: "The server rejects a URL that you typed yourself"
+      c: "It hides the values from the server's log"
+      d: "It makes the server answer with all pages at once"
+    answer: a
+    explanation: |
+      `requests` builds the part after `?` and encodes spaces, `&` and other characters. A parameter with the value `None` is left out. The server still sees the values.
+    related_item: all_pages
+
+  - id: stage7_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Where should a script get its API token?"
+    options:
+      a: "From a string at the top of the script"
+      b: "From the URL, as a parameter that everyone can read"
+      c: "From an environment variable"
+      d: "From a comment in the file"
+    answer: c
+    explanation: |
+      Code goes into git, so a token in the file is shared with everyone who reads the repo. A token in a URL often ends up in server logs. Read it with `os.environ`.
+    related_item: send_token
+
+  - id: stage7_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The practice API answers a `/bookings` request. How do you know there is another page?"
+    options:
+      a: "`total` is larger than 0"
+      b: "The status code is 200"
+      c: "The list `bookings` is not empty"
+      d: "`next_page` is not `None`"
+    answer: d
+    explanation: |
+      `next_page` holds the number of the next page, and `None` on the last page. The last page also has status 200 and rows in `bookings`.
+    related_item: all_pages
+
+  - id: stage7_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which answer is worth a retry after a short wait?"
+    options:
+      a: "404: there is no such listing"
+      b: "503: try again"
+      c: "401: missing or wrong token"
+      d: "400: page and per_page must be numbers"
+    answer: b
+    explanation: |
+      A 503 is a problem on the server that may pass. The 4xx answers say your request is wrong, so the same request gets the same answer.
+    related_item: retry_request

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pages and retries</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Pages and retries</h1>
+<p>The practice API runs on your own computer. Open a third tab, run <code>cd ~/learn_python</code>, <code>source .venv/bin/activate</code> and <code>python tools/stub_api.py</code>, and leave it running. The checks start their own copy.</p>
+<h2>Lists come in pages</h2>
+<p>A long list does not arrive in one answer. The server sends one <strong>page</strong> at a time.</p>
+<pre><code class="language-python">import requests
+
+url = &quot;http://127.0.0.1:8642/bookings&quot;
+first = requests.get(url, timeout=10).json()
+print(first[&quot;total&quot;], len(first[&quot;bookings&quot;]), first[&quot;next_page&quot;])
+</code></pre>
+<pre><code class="language-text">600 50 2
+</code></pre>
+<p>There are 600 bookings, this answer holds 50, and page 2 comes next. A script that reads only page 1 runs without an error, and its totals are wrong.</p>
+<h2>The loop</h2>
+<p>You do not know in advance how many pages there are. A <strong><code>while</code> loop</strong> repeats as long as its condition is true.</p>
+<pre><code class="language-python">import requests
+
+url = &quot;http://127.0.0.1:8642/bookings&quot;
+page, rows = 1, []
+while page is not None:
+    params = {&quot;page&quot;: page, &quot;per_page&quot;: 50, &quot;month&quot;: &quot;2026-03&quot;}
+    response = requests.get(url, params=params, timeout=10)
+    response.raise_for_status()
+    answer = response.json()
+    rows.extend(answer[&quot;bookings&quot;])
+    print(page, len(answer[&quot;bookings&quot;]), answer[&quot;next_page&quot;])
+    page = answer[&quot;next_page&quot;]
+print(len(rows), answer[&quot;total&quot;])
+</code></pre>
+<pre><code class="language-text">1 50 2
+2 49 None
+99 99
+</code></pre>
+<ul>
+<li><code>page, rows = 1, []</code> sets two variables in one line.</li>
+<li><code>rows.extend(...)</code> adds every item of a list to <code>rows</code>. <code>append</code> would add the whole list as one item.</li>
+<li>On the last page, <code>next_page</code> is <code>null</code> in JSON, which is <code>None</code> in Python. The condition becomes false and the loop ends.</li>
+</ul>
+<p>If you forget to change <code>page</code>, the condition stays true and the loop never ends. Press <strong>Ctrl + C</strong> to stop it.</p>
+<h2>Check the end</h2>
+<p>The last line above compares two numbers: the rows you collected and <code>total</code>. <code>99 99</code> means nothing is missing.</p>
+<h2>Some errors pass</h2>
+<p>A <strong>503</strong>, or a lost connection, may work a second later. A <strong>404</strong> or <strong>401</strong> gives the same answer every time, so trying again only wastes time.</p>
+<p><code>/rate</code> fails twice each time the practice API starts, then works. Stop the server with <strong>Ctrl + C</strong>, start it again, and ask three times:</p>
+<pre><code class="language-python">import requests
+
+for attempt in range(3):
+    response = requests.get(&quot;http://127.0.0.1:8642/rate&quot;, timeout=10)
+    print(response.status_code, response.json())
+</code></pre>
+<pre><code class="language-text">503 {'error': 'try again'}
+503 {'error': 'try again'}
+200 {'usd_vnd': 25400}
+</code></pre>
+<p>This script asks again at once. A real script waits between tries. In the exercise you retry on status 500 and higher, not on a lost connection.</p>
+<h2>Wait longer each time</h2>
+<p><code>time.sleep(seconds)</code> pauses the script. A busy server needs time to recover, so each wait is twice as long as the one before. This is called <strong>exponential backoff</strong>. <code>2 ** attempt</code> means 2 to the power of <code>attempt</code>:</p>
+<pre><code class="language-python">pause = 1
+print([pause * 2 ** attempt for attempt in range(4)])
+</code></pre>
+<pre><code class="language-text">[1, 2, 4, 8]
+</code></pre>
+<p><img alt="A timeline of requests to /rate: 503, wait 1 second, 503, wait 2 seconds, 200. Below, a request answered with 404 and no retry." src="../../images/stage7/pages_and_retries/01_backoff_timeline.png" /></p>
+<h2>Give up in the end</h2>
+<p>Set a highest number of tries. After the last one, do not wait again. Call <code>response.raise_for_status()</code>, so that the script stops and somebody sees the problem. A loop that retries for ever hides it.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Reading only page 1.</strong> Compare your row count with <code>total</code>.</li>
+<li><strong>Not moving to the next page.</strong> The <code>while</code> loop then never ends.</li>
+<li><strong>Retrying a 404 or 401.</strong> The answer will not change.</li>
+<li><strong>No limit on tries.</strong> The script can run for ever.</li>
+<li><strong>Testing <code>/rate</code> again without a restart.</strong> After two failures it keeps working until you restart the server.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

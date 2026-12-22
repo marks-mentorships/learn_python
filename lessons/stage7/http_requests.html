@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Requests and answers</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Requests and answers</h1>
+<p>The practice API runs on your own computer. Open a third tab (<strong>Mac:</strong> <strong>Cmd + T</strong>, <strong>WSL:</strong> <strong>Ctrl + Shift + D</strong>), run these three lines, and leave it running. The checks start their own copy.</p>
+<pre><code class="language-bash">cd ~/learn_python
+source .venv/bin/activate
+python tools/stub_api.py
+</code></pre>
+<pre><code class="language-text">Practice API running at http://127.0.0.1:8642 (press Ctrl + C to stop)
+</code></pre>
+<p>Run your own scripts in your second tab.</p>
+<h2>What an API is</h2>
+<p>An <strong>API</strong> here is a program that answers requests over <strong>HTTP</strong>, the protocol of the web. You send a method and a URL. <code>GET</code> is the method that asks for data. You get back a <strong>status code</strong> (a number that says how it went) and a <strong>body</strong>, usually <strong>JSON</strong>.</p>
+<p>A URL has parts. Take <code>http://127.0.0.1:8642/bookings?page=2</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://</code></td>
+<td>protocol</td>
+<td>how to talk</td>
+</tr>
+<tr>
+<td><code>127.0.0.1</code></td>
+<td>host</td>
+<td>which computer. This one means &ldquo;my own&rdquo;</td>
+</tr>
+<tr>
+<td><code>8642</code></td>
+<td>port</td>
+<td>which program on that computer</td>
+</tr>
+<tr>
+<td><code>/bookings</code></td>
+<td>path</td>
+<td>what you ask for</td>
+</tr>
+<tr>
+<td><code>?page=2</code></td>
+<td>parameters</td>
+<td>details of the question</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="A script sends GET /listings/L01 to the server and gets 200 with a small JSON body. It sends GET /listings/L99 and gets 404 with an error." src="../../images/stage7/http_requests/01_request_and_answer.png" /></p>
+<h2>Look at one first</h2>
+<p><code>curl</code> sends a request from the terminal. <code>-i</code> also prints the status line and the headers.</p>
+<pre><code class="language-bash">curl -i http://127.0.0.1:8642/listings/L01
+</code></pre>
+<pre><code class="language-text">HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.15
+Date: Tue, 22 Dec 2026 13:14:00 GMT
+Content-Type: application/json
+Content-Length: 124
+
+{&quot;listing_id&quot;: &quot;L01&quot;, &quot;name&quot;: &quot;Lotus House 1&quot;, &quot;city&quot;: &quot;Hanoi&quot;, &quot;room_type&quot;: &quot;house&quot;, &quot;price_vnd&quot;: 1220000, &quot;max_guests&quot;: 6}
+</code></pre>
+<p>The first line holds the status code, <code>200</code>. The lines after it are <strong>headers</strong>: facts about the answer. After the empty line comes the body. Your date will differ.</p>
+<h2>The same in Python</h2>
+<p>The <code>requests</code> library sends the request. This script asks three questions:</p>
+<pre><code class="language-python">import requests
+
+url = &quot;http://127.0.0.1:8642&quot;
+response = requests.get(f&quot;{url}/listings/L01&quot;, timeout=10)
+print(response.status_code, response.json()[&quot;city&quot;])
+response = requests.get(f&quot;{url}/listings/L99&quot;, timeout=10)
+print(response.status_code, response.json())
+response = requests.get(f&quot;{url}/bookings&quot;, params={&quot;month&quot;: &quot;2026-03&quot;, &quot;per_page&quot;: 2}, timeout=10)
+print(response.url)
+print(response.json()[&quot;total&quot;], len(response.json()[&quot;bookings&quot;]))
+</code></pre>
+<pre><code class="language-text">200 Hanoi
+404 {'error': 'no listing L99'}
+http://127.0.0.1:8642/bookings?month=2026-03&amp;per_page=2
+99 2
+</code></pre>
+<ul>
+<li><code>response.status_code</code> is the number.</li>
+<li><code>response.json()</code> turns the JSON body into dictionaries and lists.</li>
+<li><code>params={...}</code> builds the part after <code>?</code>. Do not glue it into the URL yourself: <code>requests</code> also handles spaces and characters like <code>&amp;</code> for you.</li>
+<li><code>response.url</code> shows the URL that was sent.</li>
+</ul>
+<p>The last line says: 99 bookings match March, and this answer holds 2 of them.</p>
+<h2>Status codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx, such as 200</td>
+<td>it worked</td>
+</tr>
+<tr>
+<td>4xx, such as 401 or 404</td>
+<td>your request is wrong: 401 is a missing or wrong token, 404 is &ldquo;not found&rdquo;</td>
+</tr>
+<tr>
+<td>5xx, such as 503</td>
+<td>the server has a problem: 503 means it cannot answer right now</td>
+</tr>
+</tbody>
+</table>
+<p><code>requests</code> does <strong>not</strong> stop on a 4xx or 5xx. The error body arrives like data. <code>response.raise_for_status()</code> turns 4xx and 5xx into an <code>HTTPError</code>:</p>
+<pre><code class="language-python">import requests
+
+response = requests.get(&quot;http://127.0.0.1:8642/listings/L99&quot;, timeout=10)
+response.raise_for_status()
+</code></pre>
+<p>The last line of the traceback:</p>
+<pre><code class="language-text">requests.exceptions.HTTPError: 404 Client Error: Not Found for url: http://127.0.0.1:8642/listings/L99
+</code></pre>
+<p>When one code is normal for you, check for it first with <code>if</code>, and let <code>raise_for_status()</code> handle the rest.</p>
+<h2>Always set a timeout</h2>
+<p>Without <code>timeout</code>, <code>requests</code> can wait for ever, and your script hangs with no message. <code>timeout=10</code> means: give up after 10 seconds of waiting, either to connect or for the server to send something. It is not a limit on the whole download.</p>
+<h2>Tokens</h2>
+<p>Many APIs want to know who you are. You prove it with a <strong>token</strong>, a secret text, sent in a header.</p>
+<p>Do not write a token in your code. Code goes into git, and then everyone who reads the repo has the token. Keep it in an <strong>environment variable</strong>: a named value that your terminal hands to the programs it starts. Set it in the same tab where you run the script, not in the server&rsquo;s tab:</p>
+<pre><code class="language-bash">export PRACTICE_API_TOKEN=demo-token
+</code></pre>
+<p><code>demo-token</code> is a practice value. In Python, <code>os.environ</code> holds the environment variables:</p>
+<pre><code class="language-python">import os
+
+import requests
+
+token = os.environ[&quot;PRACTICE_API_TOKEN&quot;]
+response = requests.get(&quot;http://127.0.0.1:8642/payouts&quot;, headers={&quot;Authorization&quot;: f&quot;Bearer {token}&quot;}, timeout=10)
+print(response.status_code, response.json()[&quot;payouts&quot;][0])
+</code></pre>
+<pre><code class="language-text">200 {'listing_id': 'L01', 'paid_vnd': 12200000}
+</code></pre>
+<p>If the variable is not set, <code>os.environ["PRACTICE_API_TOKEN"]</code> stops the script:</p>
+<pre><code class="language-text">KeyError: 'PRACTICE_API_TOKEN'
+</code></pre>
+<p><code>os.environ.get("PRACTICE_API_TOKEN")</code> gives <code>None</code> instead, so you can raise your own, clearer error.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>The server is not running.</strong> The error ends in <code>requests.exceptions.ConnectionError</code> and says <code>Failed to establish a new connection</code>. Start <code>python tools/stub_api.py</code> in the third tab.</li>
+<li><strong>No <code>timeout</code>.</strong> The script can hang.</li>
+<li><strong>Reading the body before the status.</strong> An error body has other keys, so you get a <code>KeyError</code> far from the real problem.</li>
+<li><strong><code>export</code> in the wrong tab.</strong> Each tab has its own variables, and a new tab does not have them.</li>
+<li><strong>A token in the file.</strong> Read it from the environment.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
