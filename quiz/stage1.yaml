@@ -1,0 +1,120 @@
+topic: stage1
+questions:
+  - id: stage1_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is the difference between `=` and `==`?"
+    options:
+      a: "`=` stores a value, `==` compares"
+      b: "`=` compares values, `==` stores one"
+      c: "Both compare, but `==` also checks types"
+      d: "Both store, but `==` cannot be changed later"
+    answer: a
+    explanation: |
+      `nights = 3` gives a value a name. `nights == 3` asks a question and gives `True` or `False`.
+    related_item: strings
+
+  - id: stage1_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What do `print(6 / 2)` and `print(6 // 2)` show, in that order?"
+    options:
+      a: "`3` and then `3`"
+      b: "`3.0` and then `3`"
+      c: "`3` and then `3.0`"
+      d: "`3.0` and then `3.0`"
+    answer: b
+    explanation: |
+      `/` always gives a float, so `6 / 2` is `3.0`. `//` between two whole numbers gives a whole number.
+    related_item: names_and_numbers
+
+  - id: stage1_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is `17 % 7`?"
+    options:
+      a: "`2`"
+      b: "`10`"
+      c: "`3`"
+      d: "`2.43`"
+    answer: c
+    explanation: |
+      `%` gives the remainder. 7 fits into 17 two times, and 3 is left over. `17 // 7` is the `2`.
+    related_item: booking_total
+
+  - id: stage1_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: 'What does `print("3" * 2)` show?'
+    options:
+      a: "`6`"
+      b: "`5`"
+      c: "A `TypeError`"
+      d: "`33`"
+    answer: d
+    explanation: |
+      `"3"` is text, not a number. Text times a number repeats the text. Use `int("3") * 2` to get `6`.
+    related_item: strings
+
+  - id: stage1_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: 'What do `int("3")` and then `int("3.5")` give?'
+    options:
+      a: "`3`, then `3` by cutting"
+      b: "`3`, then `ValueError`"
+      c: "`3`, then `4` by rounding"
+      d: "`3`, then `3.5` unchanged"
+    answer: b
+    explanation: |
+      `int()` reads text that holds a whole number. `"3.5"` is not one, so Python stops with `ValueError`.
+    related_item: strings
+
+  - id: stage1_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: |
+      What does this print?
+
+      ```python
+      city = "hue"
+      city.upper()
+      print(city)
+      ```
+    options:
+      a: "`HUE`"
+      b: "An error"
+      c: "`Hue`"
+      d: "`hue`"
+    answer: d
+    explanation: |
+      A string method returns a new string. The result was not stored, so `city` did not change. Write `city = city.upper()`.
+    related_item: clean_city
+
+  - id: stage1_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is an f-string?"
+    options:
+      a: "A string that fills `{...}` with values"
+      b: "A string that holds only a float number"
+      c: "A string that is read from a file on disk"
+      d: "A string that cannot be changed after it is made"
+    answer: a
+    explanation: |
+      With an `f` before the quotes, Python replaces each `{...}` with the value inside it. Without the `f`, the braces are printed as they are.
+    related_item: strings
+
+  - id: stage1_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: 'What does `print(f"{2550000:,} | {0.128:.1%}")` show?'
+    options:
+      a: "`2550000 | 0.1%`"
+      b: "`2,550,000 | 0.128%`"
+      c: "`2,550,000 | 12.8%`"
+      d: "`2.550.000 | 12.8%`"
+    answer: c
+    explanation: |
+      `:,` puts commas between thousands. `:.1%` multiplies by 100, shows one decimal and adds `%`.
+    related_item: booking_label

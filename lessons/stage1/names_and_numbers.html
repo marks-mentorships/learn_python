@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Variables and numbers</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Variables and numbers</h1>
+<p>To try any code on this page, open your second tab, type <code>python</code>, and paste the lines at the <code>&gt;&gt;&gt;</code> prompt. Type <code>exit()</code> to leave.</p>
+<h2>Variables</h2>
+<p>A <strong>variable</strong> is a name for a value.</p>
+<pre><code class="language-python">nights = 3
+print(nights)
+nights = 4
+print(nights)
+</code></pre>
+<pre><code class="language-text">3
+4
+</code></pre>
+<ul>
+<li><code>nights = 3</code> gives the value <code>3</code> the name <code>nights</code>.</li>
+<li><code>=</code> stores a value. It does not ask whether two things are equal. That is <code>==</code>, which you meet in the next lesson.</li>
+<li>A later line can give the same name a new value. The old value is gone.</li>
+<li>Write names in lowercase words with underscores, such as <code>price_per_night</code>.</li>
+</ul>
+<p>In SQL you name a column with <code>AS</code>. In Python you name any value with <code>=</code>, and you use the name on later lines.</p>
+<h2>Number types</h2>
+<p>An <strong>int</strong> is a whole number. A <strong>float</strong> is a number with a decimal point. <code>type(x)</code> shows which one you have.</p>
+<pre><code class="language-python">price = 850_000
+rating = 4.8
+print(price)
+print(type(price))
+print(type(rating))
+</code></pre>
+<pre><code class="language-text">850000
+&lt;class 'int'&gt;
+&lt;class 'float'&gt;
+</code></pre>
+<p><code>850_000</code> is the same number as <code>850000</code>. The underscore only makes it easier to read. Python does not print it back.</p>
+<h2>Operators</h2>
+<p><code>+</code>, <code>-</code>, <code>*</code> and <code>/</code> work as you expect. Two more are useful: <code>//</code> divides and drops the remainder, and <code>%</code> gives the remainder.</p>
+<pre><code class="language-python">print(850_000 + 150_000)
+print(850_000 - 150_000)
+print(850_000 * 3)
+print(17 / 7)
+print(17 // 7)
+print(17 % 7)
+</code></pre>
+<pre><code class="language-text">1000000
+700000
+2550000
+2.4285714285714284
+2
+3
+</code></pre>
+<p>17 nights are 2 full weeks and 3 extra nights.</p>
+<p><img alt="17 nights drawn as 17 small boxes in rows of 7. Two full rows are labelled 17 // 7 = 2. The three boxes left over are labelled 17 % 7 = 3." src="../../images/stage1/names_and_numbers/01_weeks_and_nights.png" /></p>
+<p><code>/</code> always gives a float, even when the division is exact. <code>//</code> between two ints gives an int.</p>
+<pre><code class="language-python">print(6 / 2)
+print(6 // 2)
+</code></pre>
+<pre><code class="language-text">3.0
+3
+</code></pre>
+<h2>Floats are not exact</h2>
+<p>A computer stores most decimals as a close approximation.</p>
+<pre><code class="language-python">print(0.1 + 0.2)
+</code></pre>
+<pre><code class="language-text">0.30000000000000004
+</code></pre>
+<p>So keep money in whole units. VND has no cents, so amounts in this course are ints.</p>
+<p><code>round(x)</code> turns a float into the nearest whole number. A value exactly halfway goes to the even neighbour.</p>
+<pre><code class="language-python">print(round(2549999.7))
+print(round(2.5))
+print(round(3.5))
+</code></pre>
+<pre><code class="language-text">2550000
+2
+4
+</code></pre>
+<h2>Worked example</h2>
+<p>A guest stays 17 nights at 850,000 VND a night.</p>
+<pre><code class="language-python">nights = 17
+price = 850_000
+print(nights * price)
+print(nights // 7, nights % 7)
+print(6 / 2)
+print(0.1 + 0.2)
+</code></pre>
+<pre><code class="language-text">14450000
+2 3
+3.0
+0.30000000000000004
+</code></pre>
+<p><code>print</code> with a comma between two values puts a space between them.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using a name before it has a value.</strong> Python runs from top to bottom. The line that stores the value must come first, or you get <code>NameError: name 'total' is not defined</code>.</li>
+<li><strong>Commas inside numbers.</strong> <code>850,000</code> is two values, <code>850</code> and <code>000</code>, not one number. <code>print(850,000)</code> shows <code>850 0</code>. Write <code>850_000</code> or <code>850000</code>.</li>
+<li><strong>Expecting <code>6 / 2</code> to be <code>3</code>.</strong> It is <code>3.0</code>. Use <code>//</code> when you need a whole number of weeks, rows or pages.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Text and f-strings</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Text and f-strings</h1>
+<h2>Text is a str</h2>
+<p>Text in quotes is a <strong>string</strong>, and its type is <code>str</code>. <code>len()</code> counts its characters. Square brackets pick characters out.</p>
+<pre><code class="language-python">city = &quot;Hanoi&quot;
+print(type(city))
+print(len(city))
+print(city[0])
+print(city[:3])
+</code></pre>
+<pre><code class="language-text">&lt;class 'str'&gt;
+5
+H
+Han
+</code></pre>
+<ul>
+<li>Counting starts at 0, so <code>city[0]</code> is the first character.</li>
+<li><code>city[:3]</code> is the first three characters: positions 0, 1 and 2.</li>
+</ul>
+<h2>Methods</h2>
+<p>A <strong>method</strong> is an action that belongs to a value. You write it after a dot.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.strip()</code></td>
+<td>the text without spaces at the ends</td>
+</tr>
+<tr>
+<td><code>.lower()</code></td>
+<td>all small letters</td>
+</tr>
+<tr>
+<td><code>.upper()</code></td>
+<td>all capitals</td>
+</tr>
+<tr>
+<td><code>.title()</code></td>
+<td>a capital at the start of each word</td>
+</tr>
+<tr>
+<td><code>.replace(old, new)</code></td>
+<td>the text with every <code>old</code> changed to <code>new</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each method returns a <strong>new</strong> string. The original does not change unless you store the result.</p>
+<pre><code class="language-python">city = &quot;  hoi an &quot;
+city.strip()
+print(len(city))
+city = city.strip()
+print(len(city))
+print(city.title())
+print(city.upper())
+</code></pre>
+<pre><code class="language-text">9
+6
+Hoi An
+HOI AN
+</code></pre>
+<p>The second line made a clean string and threw it away. The fourth line kept it.</p>
+<p>Methods <strong>chain</strong>: you write one after another, and they run from left to right.</p>
+<pre><code class="language-python">print(&quot;  HANIO &quot;.strip().title().replace(&quot;Hanio&quot;, &quot;Hanoi&quot;))
+</code></pre>
+<pre><code class="language-text">Hanoi
+</code></pre>
+<p><img alt="The text &quot;  HANIO &quot; with its spaces shown as empty cells. It passes through .strip(), which gives &quot;HANIO&quot;, then .title(), which gives &quot;Hanio&quot;, then .replace(&quot;Hanio&quot;, &quot;Hanoi&quot;), which gives &quot;Hanoi&quot;." src="../../images/stage1/strings/01_method_chain.png" /></p>
+<h2>Comparing</h2>
+<p><code>=</code> stores a value. <code>==</code> compares two values and gives <code>True</code> or <code>False</code>.</p>
+<pre><code class="language-python">city = &quot;hanoi&quot;
+print(city == &quot;Hanoi&quot;)
+print(city.title() == &quot;Hanoi&quot;)
+</code></pre>
+<pre><code class="language-text">False
+True
+</code></pre>
+<p>Capitals and spaces count. Clean text before you compare it. This is the same problem as a <code>WHERE city = 'Hanoi'</code> that misses rows with messy values.</p>
+<h2>f-strings</h2>
+<p>An <strong>f-string</strong> is a string with an <code>f</code> before the quotes. Python replaces each <code>{...}</code> with the value inside it.</p>
+<pre><code class="language-python">city = &quot;Hue&quot;
+nights = 2
+print(f&quot;{city}: {nights} nights&quot;)
+</code></pre>
+<pre><code class="language-text">Hue: 2 nights
+</code></pre>
+<p>A colon inside the braces sets the format.</p>
+<pre><code class="language-python">amount = 2550000
+share = 0.256
+print(f&quot;{amount:,}&quot;)
+print(f&quot;{share:.1f}&quot;)
+print(f&quot;{share:.1%}&quot;)
+</code></pre>
+<pre><code class="language-text">2,550,000
+0.3
+25.6%
+</code></pre>
+<ul>
+<li><code>:,</code> puts commas between thousands.</li>
+<li><code>:.1f</code> shows one decimal.</li>
+<li><code>:.1%</code> multiplies by 100, shows one decimal and adds <code>%</code>.</li>
+</ul>
+<h2>Text and numbers</h2>
+<p><code>"3"</code> is text. <code>3</code> is a number. Convert with <code>int()</code>, <code>float()</code> and <code>str()</code>.</p>
+<pre><code class="language-python">print(int(&quot;3&quot;) + 1)
+print(float(&quot;3.5&quot;) + 1)
+print(str(3) + &quot; nights&quot;)
+print(&quot;3&quot; * 2)
+</code></pre>
+<pre><code class="language-text">4
+4.5
+3 nights
+33
+</code></pre>
+<p>Text times a number repeats the text.</p>
+<p><code>int()</code> only reads a whole number written without commas. <code>int("3.5")</code> and <code>int("1,000")</code> both stop the script:</p>
+<pre><code class="language-text">ValueError: invalid literal for int() with base 10: '3.5'
+</code></pre>
+<pre><code class="language-text">ValueError: invalid literal for int() with base 10: '1,000'
+</code></pre>
+<h2>Worked example</h2>
+<pre><code class="language-python">raw = &quot;  da nang &quot;
+city = raw.strip().title()
+print(city, len(raw), len(city))
+print(city[0], city[:2])
+print(city == &quot;Da Nang&quot;, raw == city)
+print(f&quot;{city}: {2550000:,} VND, {0.256:.1%} of the total&quot;)
+</code></pre>
+<pre><code class="language-text">Da Nang 10 7
+D Da
+True False
+Da Nang: 2,550,000 VND, 25.6% of the total
+</code></pre>
+<p><code>raw</code> still has its spaces. Only <code>city</code> is clean.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Calling <code>city.strip()</code> without storing it.</strong> Write <code>city = city.strip()</code>.</li>
+<li><strong>Forgetting the <code>f</code> before the quotes.</strong> <code>print("{city}: {nights} nights")</code> prints the braces and the names as they are.</li>
+<li><strong>Comparing before cleaning.</strong> <code>"Hanoi " == "Hanoi"</code> is <code>False</code> because of one space.</li>
+<li><strong>Doing sums with text.</strong> A number read from a file is often text. Convert it with <code>int()</code> first.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
