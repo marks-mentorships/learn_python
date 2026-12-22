@@ -1,0 +1,524 @@
+# curriculum.yaml: every lesson and exercise in the python-learn course.
+#
+# Schema: the one in learn_snowflake/cli/curriculum.py, which learn_engine keeps.
+# Every exercise is a .py file checked by `verifier: local`: a syntax check, then the
+# pytest file in `test:`. The quiz of a stage is attached to the stage's last item.
+# What each item teaches and how it is checked: see SPEC.md.
+
+requires:
+  python: "3.13"
+  uv: true
+  docker: false
+  ports: [8642]
+
+stages:
+  - id: stage_0_setup
+    title: "Stage 0 — Setup"
+    items:
+      - id: welcome
+        title: "Welcome to Python for data"
+        type: lesson
+        file: lessons/stage0/welcome.html
+
+      - id: python_and_uv
+        title: "Python, uv and the virtual environment"
+        type: lesson
+        file: lessons/stage0/python_and_uv.html
+
+      - id: check_env
+        title: "Check your Python"
+        type: exercise
+        lesson:   lessons/stage0/python_and_uv.html
+        exercise: exercises/stage0/check_env.py
+        original: originals/stage0/check_env.py
+        test:     checks/stage0/test_check_env.py
+        hints:    hints/stage0/check_env.md
+        verifier: local
+
+      - id: first_script
+        title: "Your first script"
+        type: exercise
+        lesson:   lessons/stage0/python_and_uv.html
+        exercise: exercises/stage0/first_script.py
+        original: originals/stage0/first_script.py
+        test:     checks/stage0/test_first_script.py
+        hints:    hints/stage0/first_script.md
+        verifier: local
+
+      - id: read_traceback
+        title: "Read the error, fix the line"
+        type: exercise
+        lesson:   lessons/stage0/python_and_uv.html
+        exercise: exercises/stage0/read_traceback.py
+        original: originals/stage0/read_traceback.py
+        test:     checks/stage0/test_read_traceback.py
+        hints:    hints/stage0/read_traceback.md
+        quiz:     quiz/stage0.yaml
+        verifier: local
+
+  - id: stage_1_values
+    title: "Stage 1 — Values and text"
+    items:
+      - id: names_and_numbers
+        title: "Variables and numbers"
+        type: lesson
+        file: lessons/stage1/names_and_numbers.html
+
+      - id: booking_total
+        title: "What does the stay cost?"
+        type: exercise
+        lesson:   lessons/stage1/names_and_numbers.html
+        exercise: exercises/stage1/booking_total.py
+        original: originals/stage1/booking_total.py
+        test:     checks/stage1/test_booking_total.py
+        hints:    hints/stage1/booking_total.md
+        verifier: local
+
+      - id: strings
+        title: "Text and f-strings"
+        type: lesson
+        file: lessons/stage1/strings.html
+
+      - id: clean_city
+        title: "Clean a city name"
+        type: exercise
+        lesson:   lessons/stage1/strings.html
+        exercise: exercises/stage1/clean_city.py
+        original: originals/stage1/clean_city.py
+        test:     checks/stage1/test_clean_city.py
+        hints:    hints/stage1/clean_city.md
+        verifier: local
+
+      - id: booking_label
+        title: "Build a line for a report"
+        type: exercise
+        lesson:   lessons/stage1/strings.html
+        exercise: exercises/stage1/booking_label.py
+        original: originals/stage1/booking_label.py
+        test:     checks/stage1/test_booking_label.py
+        hints:    hints/stage1/booking_label.md
+        quiz:     quiz/stage1.yaml
+        verifier: local
+
+  - id: stage_2_collections
+    title: "Stage 2 — Collections and loops"
+    items:
+      - id: lists_and_dicts
+        title: "Lists and dictionaries"
+        type: lesson
+        file: lessons/stage2/lists_and_dicts.html
+
+      - id: recent_ids
+        title: "The newest bookings"
+        type: exercise
+        lesson:   lessons/stage2/lists_and_dicts.html
+        exercise: exercises/stage2/recent_ids.py
+        original: originals/stage2/recent_ids.py
+        test:     checks/stage2/test_recent_ids.py
+        hints:    hints/stage2/recent_ids.md
+        verifier: local
+
+      - id: booking_record
+        title: "Complete a booking"
+        type: exercise
+        lesson:   lessons/stage2/lists_and_dicts.html
+        exercise: exercises/stage2/booking_record.py
+        original: originals/stage2/booking_record.py
+        test:     checks/stage2/test_booking_record.py
+        hints:    hints/stage2/booking_record.md
+        verifier: local
+
+      - id: if_and_for
+        title: "Decisions and loops"
+        type: lesson
+        file: lessons/stage2/if_and_for.html
+
+      - id: stay_label
+        title: "Short, standard or long?"
+        type: exercise
+        lesson:   lessons/stage2/if_and_for.html
+        exercise: exercises/stage2/stay_label.py
+        original: originals/stage2/stay_label.py
+        test:     checks/stage2/test_stay_label.py
+        hints:    hints/stage2/stay_label.md
+        verifier: local
+
+      - id: loop_totals
+        title: "Totals with a loop"
+        type: exercise
+        lesson:   lessons/stage2/if_and_for.html
+        exercise: exercises/stage2/loop_totals.py
+        original: originals/stage2/loop_totals.py
+        test:     checks/stage2/test_loop_totals.py
+        hints:    hints/stage2/loop_totals.md
+        quiz:     quiz/stage2.yaml
+        verifier: local
+
+  - id: stage_3_functions
+    title: "Stage 3 — Functions and modules"
+    items:
+      - id: functions
+        title: "Functions"
+        type: lesson
+        file: lessons/stage3/functions.html
+
+      - id: stay_cost
+        title: "Price a stay"
+        type: exercise
+        lesson:   lessons/stage3/functions.html
+        exercise: exercises/stage3/stay_cost.py
+        original: originals/stage3/stay_cost.py
+        test:     checks/stage3/test_stay_cost.py
+        hints:    hints/stage3/stay_cost.md
+        verifier: local
+
+      - id: parse_amount
+        title: "Text to amount"
+        type: exercise
+        lesson:   lessons/stage3/functions.html
+        exercise: exercises/stage3/parse_amount.py
+        original: originals/stage3/parse_amount.py
+        test:     checks/stage3/test_parse_amount.py
+        hints:    hints/stage3/parse_amount.md
+        verifier: local
+
+      - id: comprehensions_and_sorting
+        title: "Comprehensions and sorting"
+        type: lesson
+        file: lessons/stage3/comprehensions_and_sorting.html
+
+      - id: pick_rows
+        title: "Three comprehensions"
+        type: exercise
+        lesson:   lessons/stage3/comprehensions_and_sorting.html
+        exercise: exercises/stage3/pick_rows.py
+        original: originals/stage3/pick_rows.py
+        test:     checks/stage3/test_pick_rows.py
+        hints:    hints/stage3/pick_rows.md
+        verifier: local
+
+      - id: top_listings
+        title: "The most expensive listings"
+        type: exercise
+        lesson:   lessons/stage3/comprehensions_and_sorting.html
+        exercise: exercises/stage3/top_listings.py
+        original: originals/stage3/top_listings.py
+        test:     checks/stage3/test_top_listings.py
+        hints:    hints/stage3/top_listings.md
+        verifier: local
+
+      - id: modules_and_main
+        title: "Modules and the main guard"
+        type: lesson
+        file: lessons/stage3/modules_and_main.html
+
+      - id: price_report
+        title: "Use another file"
+        type: exercise
+        lesson:   lessons/stage3/modules_and_main.html
+        exercise: exercises/stage3/price_report.py
+        original: originals/stage3/price_report.py
+        test:     checks/stage3/test_price_report.py
+        hints:    hints/stage3/price_report.md
+        quiz:     quiz/stage3.yaml
+        verifier: local
+
+  - id: stage_4_files
+    title: "Stage 4 — Files and errors"
+    items:
+      - id: files_csv_json
+        title: "Text, CSV and JSON files"
+        type: lesson
+        file: lessons/stage4/files_csv_json.html
+
+      - id: read_log
+        title: "Read the app's log"
+        type: exercise
+        lesson:   lessons/stage4/files_csv_json.html
+        exercise: exercises/stage4/read_log.py
+        original: originals/stage4/read_log.py
+        test:     checks/stage4/test_read_log.py
+        hints:    hints/stage4/read_log.md
+        verifier: local
+
+      - id: csv_rows
+        title: "CSV to typed rows"
+        type: exercise
+        lesson:   lessons/stage4/files_csv_json.html
+        exercise: exercises/stage4/csv_rows.py
+        original: originals/stage4/csv_rows.py
+        test:     checks/stage4/test_csv_rows.py
+        hints:    hints/stage4/csv_rows.md
+        verifier: local
+
+      - id: review_rows
+        title: "Nested JSON to a flat table"
+        type: exercise
+        lesson:   lessons/stage4/files_csv_json.html
+        exercise: exercises/stage4/review_rows.py
+        original: originals/stage4/review_rows.py
+        test:     checks/stage4/test_review_rows.py
+        hints:    hints/stage4/review_rows.md
+        verifier: local
+
+      - id: errors
+        title: "Errors: catch and raise"
+        type: lesson
+        file: lessons/stage4/errors.html
+
+      - id: skip_bad_rows
+        title: "Keep the good rows, collect the bad ones"
+        type: exercise
+        lesson:   lessons/stage4/errors.html
+        exercise: exercises/stage4/skip_bad_rows.py
+        original: originals/stage4/skip_bad_rows.py
+        test:     checks/stage4/test_skip_bad_rows.py
+        hints:    hints/stage4/skip_bad_rows.md
+        verifier: local
+
+      - id: check_columns
+        title: "Refuse a bad file"
+        type: exercise
+        lesson:   lessons/stage4/errors.html
+        exercise: exercises/stage4/check_columns.py
+        original: originals/stage4/check_columns.py
+        test:     checks/stage4/test_check_columns.py
+        hints:    hints/stage4/check_columns.md
+        quiz:     quiz/stage4.yaml
+        verifier: local
+
+  - id: stage_5_pandas
+    title: "Stage 5 — pandas"
+    items:
+      - id: dataframes
+        title: "DataFrames"
+        type: lesson
+        file: lessons/stage5/dataframes.html
+
+      - id: load_frame
+        title: "Load the bookings"
+        type: exercise
+        lesson:   lessons/stage5/dataframes.html
+        exercise: exercises/stage5/load_frame.py
+        original: originals/stage5/load_frame.py
+        test:     checks/stage5/test_load_frame.py
+        hints:    hints/stage5/load_frame.md
+        verifier: local
+
+      - id: top_stays
+        title: "The biggest stays"
+        type: exercise
+        lesson:   lessons/stage5/dataframes.html
+        exercise: exercises/stage5/top_stays.py
+        original: originals/stage5/top_stays.py
+        test:     checks/stage5/test_top_stays.py
+        hints:    hints/stage5/top_stays.md
+        verifier: local
+
+      - id: change_with_loc
+        title: "The change that does nothing"
+        type: exercise
+        lesson:   lessons/stage5/dataframes.html
+        exercise: exercises/stage5/change_with_loc.py
+        original: originals/stage5/change_with_loc.py
+        test:     checks/stage5/test_change_with_loc.py
+        hints:    hints/stage5/change_with_loc.md
+        verifier: local
+
+      - id: joins_and_groups
+        title: "Join and group"
+        type: lesson
+        file: lessons/stage5/joins_and_groups.html
+
+      - id: revenue_by_city
+        title: "Revenue per city"
+        type: exercise
+        lesson:   lessons/stage5/joins_and_groups.html
+        exercise: exercises/stage5/revenue_by_city.py
+        original: originals/stage5/revenue_by_city.py
+        test:     checks/stage5/test_revenue_by_city.py
+        hints:    hints/stage5/revenue_by_city.md
+        verifier: local
+
+      - id: cleaning
+        title: "Clean a raw table"
+        type: lesson
+        file: lessons/stage5/cleaning.html
+
+      - id: clean_bookings
+        title: "Clean the raw bookings"
+        type: exercise
+        lesson:   lessons/stage5/cleaning.html
+        exercise: exercises/stage5/clean_bookings.py
+        original: originals/stage5/clean_bookings.py
+        test:     checks/stage5/test_clean_bookings.py
+        hints:    hints/stage5/clean_bookings.md
+        quiz:     quiz/stage5.yaml
+        verifier: local
+
+  - id: stage_6_duckdb
+    title: "Stage 6 — DuckDB from Python"
+    items:
+      - id: duckdb_in_python
+        title: "SQL inside Python"
+        type: lesson
+        file: lessons/stage6/duckdb_in_python.html
+
+      - id: query_csv
+        title: "SQL on CSV files"
+        type: exercise
+        lesson:   lessons/stage6/duckdb_in_python.html
+        exercise: exercises/stage6/query_csv.py
+        original: originals/stage6/query_csv.py
+        test:     checks/stage6/test_query_csv.py
+        hints:    hints/stage6/query_csv.md
+        verifier: local
+
+      - id: query_frame
+        title: "SQL on a DataFrame"
+        type: exercise
+        lesson:   lessons/stage6/duckdb_in_python.html
+        exercise: exercises/stage6/query_frame.py
+        original: originals/stage6/query_frame.py
+        test:     checks/stage6/test_query_frame.py
+        hints:    hints/stage6/query_frame.md
+        verifier: local
+
+      - id: database_files
+        title: "Database files and Parquet"
+        type: lesson
+        file: lessons/stage6/database_files.html
+
+      - id: load_table
+        title: "Load a table you can load again"
+        type: exercise
+        lesson:   lessons/stage6/database_files.html
+        exercise: exercises/stage6/load_table.py
+        original: originals/stage6/load_table.py
+        test:     checks/stage6/test_load_table.py
+        hints:    hints/stage6/load_table.md
+        verifier: local
+
+      - id: export_parquet
+        title: "Export one month to Parquet"
+        type: exercise
+        lesson:   lessons/stage6/database_files.html
+        exercise: exercises/stage6/export_parquet.py
+        original: originals/stage6/export_parquet.py
+        test:     checks/stage6/test_export_parquet.py
+        hints:    hints/stage6/export_parquet.md
+        quiz:     quiz/stage6.yaml
+        verifier: local
+
+  - id: stage_7_apis
+    title: "Stage 7 — HTTP APIs"
+    items:
+      - id: http_requests
+        title: "Requests and answers"
+        type: lesson
+        file: lessons/stage7/http_requests.html
+
+      - id: get_listing
+        title: "Ask the API for one listing"
+        type: exercise
+        lesson:   lessons/stage7/http_requests.html
+        exercise: exercises/stage7/get_listing.py
+        original: originals/stage7/get_listing.py
+        test:     checks/stage7/test_get_listing.py
+        hints:    hints/stage7/get_listing.md
+        verifier: local
+
+      - id: send_token
+        title: "A request with a token"
+        type: exercise
+        lesson:   lessons/stage7/http_requests.html
+        exercise: exercises/stage7/send_token.py
+        original: originals/stage7/send_token.py
+        test:     checks/stage7/test_send_token.py
+        hints:    hints/stage7/send_token.md
+        verifier: local
+
+      - id: pages_and_retries
+        title: "Pages and retries"
+        type: lesson
+        file: lessons/stage7/pages_and_retries.html
+
+      - id: all_pages
+        title: "Collect every page"
+        type: exercise
+        lesson:   lessons/stage7/pages_and_retries.html
+        exercise: exercises/stage7/all_pages.py
+        original: originals/stage7/all_pages.py
+        test:     checks/stage7/test_all_pages.py
+        hints:    hints/stage7/all_pages.md
+        verifier: local
+
+      - id: retry_request
+        title: "Try again, but not for ever"
+        type: exercise
+        lesson:   lessons/stage7/pages_and_retries.html
+        exercise: exercises/stage7/retry_request.py
+        original: originals/stage7/retry_request.py
+        test:     checks/stage7/test_retry_request.py
+        hints:    hints/stage7/retry_request.md
+        quiz:     quiz/stage7.yaml
+        verifier: local
+
+  - id: stage_8_tested_script
+    title: "Stage 8 — A tested script"
+    items:
+      - id: testing
+        title: "Tests with pytest"
+        type: lesson
+        file: lessons/stage8/testing.html
+
+      - id: test_refunds
+        title: "Write the tests"
+        type: exercise
+        lesson:   lessons/stage8/testing.html
+        exercise: exercises/stage8/test_refunds.py
+        original: originals/stage8/test_refunds.py
+        test:     checks/stage8/test_test_refunds.py
+        hints:    hints/stage8/test_refunds.md
+        verifier: local
+
+      - id: uv_projects
+        title: "A project of your own with uv"
+        type: lesson
+        file: lessons/stage8/uv_projects.html
+
+      - id: uv_project
+        title: "Start your own project"
+        type: exercise
+        lesson:   lessons/stage8/uv_projects.html
+        exercise: exercises/stage8/uv_project.py
+        original: originals/stage8/uv_project.py
+        test:     checks/stage8/test_uv_project.py
+        hints:    hints/stage8/uv_project.md
+        verifier: local
+
+      - id: command_line_scripts
+        title: "Scripts for the command line"
+        type: lesson
+        file: lessons/stage8/command_line_scripts.html
+
+      - id: report_script
+        title: "A script for the terminal"
+        type: exercise
+        lesson:   lessons/stage8/command_line_scripts.html
+        exercise: exercises/stage8/report_script.py
+        original: originals/stage8/report_script.py
+        test:     checks/stage8/test_report_script.py
+        hints:    hints/stage8/report_script.md
+        verifier: local
+
+      - id: nightly_load
+        title: "The nightly load"
+        type: exercise
+        lesson:   lessons/stage8/command_line_scripts.html
+        exercise: exercises/stage8/nightly_load.py
+        original: originals/stage8/nightly_load.py
+        test:     checks/stage8/test_nightly_load.py
+        hints:    hints/stage8/nightly_load.md
+        quiz:     quiz/stage8.yaml
+        verifier: local
