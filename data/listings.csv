@@ -1,0 +1,25 @@
+listing_id,name,city,room_type,price_vnd,max_guests
+L01,Lotus House 1,Hanoi,house,1220000,6
+L02,Bamboo House 2,Hoi An,house,1650000,6
+L03,Lantern Room 3,Da Nang,room,650000,2
+L04,River Room 4,Hue,room,570000,2
+L05,Jasmine House 5,Sa Pa,house,1300000,6
+L06,Old Quarter Studio 6,Hanoi,studio,740000,3
+L07,Rice Field Room 7,Hoi An,room,730000,2
+L08,Sunrise House 8,Da Nang,house,1820000,6
+L09,Lotus House 9,Hue,house,990000,6
+L10,Bamboo House 10,Sa Pa,house,1770000,6
+L11,Lantern Studio 11,Hanoi,studio,830000,3
+L12,River House 12,Hoi An,house,1650000,6
+L13,Jasmine Room 13,Da Nang,room,880000,2
+L14,Old Quarter Room 14,Hue,room,570000,2
+L15,Rice Field Studio 15,Sa Pa,studio,920000,3
+L16,Sunrise Room 16,Hanoi,room,830000,2
+L17,Lotus Studio 17,Hoi An,studio,950000,3
+L18,Bamboo Studio 18,Da Nang,studio,890000,3
+L19,Lantern Studio 19,Hue,studio,770000,3
+L20,River Room 20,Sa Pa,room,820000,2
+L21,Jasmine House 21,Hanoi,house,1230000,6
+L22,Old Quarter Studio 22,Hoi An,studio,940000,3
+L23,Rice Field Studio 23,Da Nang,studio,1280000,3
+L24,Sunrise House 24,Hue,house,1370000,6

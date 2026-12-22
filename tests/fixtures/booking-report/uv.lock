@@ -1,0 +1,10 @@
+version = 1
+requires-python = ">=3.13"
+
+[[package]]
+name = "duckdb"
+version = "2.0.1"
+
+[[package]]
+name = "pytest"
+version = "9.2.0"

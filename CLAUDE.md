@@ -17,11 +17,11 @@ The course runs on the shared engine, [learn_engine](https://github.com/marks-me
 | Check | `checks/stageN/test_<id>.py`, named by `test:` on the item |
 | Hints | `hints/stageN/<id>.md`: exactly 3 `## Hint N` sections |
 | Quiz | `quiz/stageN.yaml`, attached to the stage's last item |
-| Drawing | `images/stageN/<id>/01_name.png`, one per lesson |
+| Drawing | `drawings/src/stageN/<id>.js` and its picture `images/stageN/<id>/01_name.png`, one per lesson |
 
 An exercise's `lesson:` points at the page that teaches it, so one page serves several exercises. An `id` never changes: `progress.txt` stores it. An id is also a file name, so it must never be the name of a module (`json`, `csv`, `types`, `pandas`): Python would import the learner's file instead.
 
-After writing Markdown, build the HTML: `uv run python build_lessons.py lessons/stageN/<id>.md`. Never edit `.html` by hand.
+How to build the pages and pictures: see [Building lessons and drawings](#building-lessons-and-drawings).
 
 ## Writing style
 
@@ -82,6 +82,47 @@ One file per stage, 8 questions, one for each topic that SPEC.md lists for the s
 
 Load the `draw-like-me` skill and follow its style: ink on white, handwriting, one violet highlight on the point, at most one blue accent. One drawing per lesson, with the content that SPEC.md describes. The alt text says what the picture shows. Values in a drawing match the data and the page. Open every picture and check for cut-off text, overlaps and wrong data.
 
+## Building lessons and drawings
+
+Run everything from the course folder. In an agent's shell, put `env -u VIRTUAL_ENV` in front of `uv run`, so that uv uses this course's `.venv`.
+
+**A lesson page.** The source is `lessons/stageN/<id>.md`. The first line is `# Title`. Build the `.html` next to it, which is what `l` opens:
+
+```bash
+uv run python build_lessons.py lessons/stageN/<id>.md
+```
+
+- Always name the files. Without a file name the script rebuilds every page, also pages that another agent is still writing.
+- Never edit `.html` by hand. Commit the `.md` and the `.html` together.
+- Leave an empty line before a list, a table and a code block, or Markdown does not see them.
+- Name a language on every code fence: `python`, `bash`, `sql`, `json`, `toml`, or `text` for output.
+- Outside code, quotes become curly and `--` becomes a dash. Put flags and code in backticks.
+- Link a picture with a path from the page: `![What the picture shows](../../images/stageN/<id>/01_name.png)`.
+
+**A drawing.** The source is `drawings/src/stageN/<id>.js`, the picture is `images/stageN/<id>/01_name.png`. `<id>` is the lesson's id, `name` is a few lowercase words with underscores. The renderer needs Node 22 (the default `node` on this machine is 18):
+
+```bash
+(cd drawings && npm ci && npx playwright install chromium-headless-shell)   # once per clone
+(cd drawings && ~/.nvm/versions/node/v22.23.2/bin/node render.mjs src/stageN/<id>.js)
+```
+
+The file starts with comments that the renderer reads. The `out:` path starts at the course folder:
+
+```js
+// size: 2000x1200
+// out: images/stageN/<id>/01_name.png
+// Reader gets: one sentence that says what the reader understands at a glance.
+```
+
+The rest is drawing code. [drawings/README.md](drawings/README.md) lists the helpers (`rect`, `arrow`, `text`, `lines`, `frame`, `cyl`, `highlight` and others). `drawings/src/stage0/welcome.js` is a working example.
+
+- **Size:** 2000 wide, 900 to 1200 tall. The page shows it about 812 wide, so text is 34 or larger and code 36 to 44.
+- **Ink on white:** rough.js lines, handwriting for every word, no logos, no gradients.
+- **At most one violet `highlight()`**, on the point of the picture, drawn before the ink. **At most one `BLUE` accent**: one arrow or circle with its label.
+- **Real data, not icons:** ids, prices and output from the course files or the lesson.
+- End with `signature()`. Keep the bottom right corner free for it.
+- Open the PNG after every render. Look for text that touches a line, cut-off words and wrong values.
+
 ## Tests
 
 ```bash
@@ -89,13 +130,26 @@ uv run pytest -q tests          # solutions pass, scaffolds fail, data matches i
 uv run python-learn lint        # curriculum and files agree
 ```
 
-`tests/test_engine_smoke.py` takes one to two minutes. For one exercise, put your solution in `exercises/stageN/<id>.py`, run `uv run pytest checks/stageN/test_<id>.py`, then copy the original back.
+`tests/test_engine_smoke.py` takes two to four minutes. It copies the whole course and compares every exercise with its original, so it fails while another agent has a half-finished file. When several agents work here, only the integrator runs it.
+
+Test one exercise in a copy of the course. Never put a solution into `exercises/` of this folder, also not for a moment.
+
+```bash
+COPY=<your scratch folder>/course
+rsync -a --delete --exclude .git --exclude .venv --exclude node_modules --exclude workspace ./ "$COPY/"
+cp solutions/stageN/<id>.py "$COPY/exercises/stageN/<id>.py"
+PY="$PWD/.venv/bin/python"
+(cd "$COPY" && "$PY" -m pytest -q checks/stageN/test_<id>.py)      # the check
+(cd "$COPY" && "$PY" exercises/stageN/<id>.py)                     # what the learner sees
+```
+
+A check fails when it needs more than 10 seconds. On a busy machine that can happen to right code: run it again alone before you change anything.
 
 Do not run `uv run pytest` on `checks/` as a whole: those tests fail until a learner solves the exercises.
 
 ## Rules for agents working in parallel
 
-- Touch only your own stage's files: `lessons/stageN/`, `exercises/stageN/`, `originals/stageN/`, `solutions/stageN/`, `checks/stageN/`, `hints/stageN/`, `quiz/stageN.yaml` and `images/stageN/`.
+- Touch only your own stage's files: `lessons/stageN/`, `exercises/stageN/`, `originals/stageN/`, `solutions/stageN/`, `checks/stageN/`, `hints/stageN/`, `quiz/stageN.yaml`, `images/stageN/` and `drawings/src/stageN/`.
 - Do not edit `curriculum.yaml`, `cli/`, `tests/`, `tools/`, `data/`, `checks/helpers.py` or `checks/conftest.py`. If something there is wrong, say so in your report.
 - Port 8642 may be in use by another agent. Use `python tools/stub_api.py <port>` with another port for your own runs.
 - Do not commit or push unless your task says so.

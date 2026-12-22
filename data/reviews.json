@@ -1,0 +1,1107 @@
+[
+  {
+    "review_id": 1,
+    "booking_id": "B0518",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 2,
+    "booking_id": "B0343",
+    "rating": 4,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 3,
+    "booking_id": "B0046",
+    "rating": 5,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "quiet",
+      "slow wifi",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 4,
+    "booking_id": "B0477",
+    "rating": 5,
+    "guest": {
+      "name": "Nguyễn Hà",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 5,
+    "booking_id": "B0596",
+    "rating": 5,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "clean"
+    ]
+  },
+  {
+    "review_id": 6,
+    "booking_id": "B0064",
+    "rating": 4,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "central",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 7,
+    "booking_id": "B0167",
+    "rating": 4,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "good breakfast",
+      "quiet",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 8,
+    "booking_id": "B0427",
+    "rating": 4,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "clean",
+      "good breakfast",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 9,
+    "booking_id": "B0149",
+    "rating": 3,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "friendly host",
+      "clean",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 10,
+    "booking_id": "B0300",
+    "rating": 4,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 11,
+    "booking_id": "B0198",
+    "rating": 5,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 12,
+    "booking_id": "B0173",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "central",
+      "friendly host",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 13,
+    "booking_id": "B0305",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 14,
+    "booking_id": "B0029",
+    "rating": 5,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "friendly host",
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 15,
+    "booking_id": "B0593",
+    "rating": 3,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "clean"
+    ]
+  },
+  {
+    "review_id": 16,
+    "booking_id": "B0547",
+    "rating": 4,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 17,
+    "booking_id": "B0110",
+    "rating": 5,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 18,
+    "booking_id": "B0024",
+    "rating": 4,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "clean",
+      "central",
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 19,
+    "booking_id": "B0194",
+    "rating": 3,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "quiet",
+      "good breakfast",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 20,
+    "booking_id": "B0238",
+    "rating": 3,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "clean",
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 21,
+    "booking_id": "B0541",
+    "rating": 4,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 22,
+    "booking_id": "B0447",
+    "rating": 4,
+    "guest": {
+      "name": "Nguyễn Hà",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 23,
+    "booking_id": "B0208",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "slow wifi",
+      "quiet",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 24,
+    "booking_id": "B0280",
+    "rating": 3,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi",
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 25,
+    "booking_id": "B0489",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "central"
+    ]
+  },
+  {
+    "review_id": 26,
+    "booking_id": "B0073",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "good breakfast",
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 27,
+    "booking_id": "B0060",
+    "rating": 4,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "friendly host",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 28,
+    "booking_id": "B0502",
+    "rating": 5,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 29,
+    "booking_id": "B0027",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "friendly host",
+      "central"
+    ]
+  },
+  {
+    "review_id": 30,
+    "booking_id": "B0005",
+    "rating": 5,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 31,
+    "booking_id": "B0087",
+    "rating": 5,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "slow wifi",
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 32,
+    "booking_id": "B0438",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "good breakfast",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 33,
+    "booking_id": "B0429",
+    "rating": 1,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "clean"
+    ]
+  },
+  {
+    "review_id": 34,
+    "booking_id": "B0107",
+    "rating": 3,
+    "guest": {
+      "name": "Nguyễn Hà",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "central"
+    ]
+  },
+  {
+    "review_id": 35,
+    "booking_id": "B0218",
+    "rating": 3,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 36,
+    "booking_id": "B0237",
+    "rating": 3,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 37,
+    "booking_id": "B0287",
+    "rating": 5,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 38,
+    "booking_id": "B0414",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "quiet",
+      "slow wifi",
+      "central"
+    ]
+  },
+  {
+    "review_id": 39,
+    "booking_id": "B0176",
+    "rating": 5,
+    "guest": {
+      "name": "Nguyễn Hà",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "good breakfast",
+      "central",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 40,
+    "booking_id": "B0483",
+    "rating": 5,
+    "guest": {
+      "name": "Nguyễn Hà",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 41,
+    "booking_id": "B0059",
+    "rating": 5,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 42,
+    "booking_id": "B0245",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "central"
+    ]
+  },
+  {
+    "review_id": 43,
+    "booking_id": "B0226",
+    "rating": 3,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 44,
+    "booking_id": "B0116",
+    "rating": 5,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 45,
+    "booking_id": "B0072",
+    "rating": 2,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "slow wifi",
+      "central"
+    ]
+  },
+  {
+    "review_id": 46,
+    "booking_id": "B0264",
+    "rating": 3,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "clean",
+      "central"
+    ]
+  },
+  {
+    "review_id": 47,
+    "booking_id": "B0262",
+    "rating": 5,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "clean"
+    ]
+  },
+  {
+    "review_id": 48,
+    "booking_id": "B0584",
+    "rating": 5,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 49,
+    "booking_id": "B0179",
+    "rating": 4,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "clean",
+      "central"
+    ]
+  },
+  {
+    "review_id": 50,
+    "booking_id": "B0254",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 51,
+    "booking_id": "B0457",
+    "rating": 4,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "clean",
+      "central",
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 52,
+    "booking_id": "B0314",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "central",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 53,
+    "booking_id": "B0275",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "slow wifi",
+      "clean",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 54,
+    "booking_id": "B0430",
+    "rating": 4,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "clean"
+    ]
+  },
+  {
+    "review_id": 55,
+    "booking_id": "B0105",
+    "rating": 4,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 56,
+    "booking_id": "B0071",
+    "rating": 4,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "clean",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 57,
+    "booking_id": "B0081",
+    "rating": 4,
+    "guest": {
+      "name": "Yuki Sato",
+      "country": "Japan"
+    },
+    "tags": [
+      "good breakfast",
+      "clean",
+      "central"
+    ]
+  },
+  {
+    "review_id": 58,
+    "booking_id": "B0460",
+    "rating": 4,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 59,
+    "booking_id": "B0478",
+    "rating": 3,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 60,
+    "booking_id": "B0037",
+    "rating": 3,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 61,
+    "booking_id": "B0099",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 62,
+    "booking_id": "B0066",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 63,
+    "booking_id": "B0273",
+    "rating": 1,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "clean",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 64,
+    "booking_id": "B0395",
+    "rating": 2,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 65,
+    "booking_id": "B0320",
+    "rating": 5,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "good breakfast",
+      "friendly host",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 66,
+    "booking_id": "B0381",
+    "rating": 4,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "friendly host",
+      "clean",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 67,
+    "booking_id": "B0448",
+    "rating": 5,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 68,
+    "booking_id": "B0575",
+    "rating": 4,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 69,
+    "booking_id": "B0114",
+    "rating": 5,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "slow wifi",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 70,
+    "booking_id": "B0407",
+    "rating": 5,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "good breakfast",
+      "friendly host",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 71,
+    "booking_id": "B0250",
+    "rating": 3,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 72,
+    "booking_id": "B0548",
+    "rating": 5,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "friendly host",
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 73,
+    "booking_id": "B0409",
+    "rating": 5,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "clean",
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 74,
+    "booking_id": "B0017",
+    "rating": 3,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 75,
+    "booking_id": "B0451",
+    "rating": 4,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 76,
+    "booking_id": "B0479",
+    "rating": 3,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "quiet",
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 77,
+    "booking_id": "B0080",
+    "rating": 3,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 78,
+    "booking_id": "B0561",
+    "rating": 3,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 79,
+    "booking_id": "B0322",
+    "rating": 5,
+    "guest": {
+      "name": "Nguyễn Hà",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "friendly host",
+      "slow wifi",
+      "clean"
+    ]
+  },
+  {
+    "review_id": 80,
+    "booking_id": "B0515",
+    "rating": 5,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "clean",
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 81,
+    "booking_id": "B0270",
+    "rating": 5,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "quiet",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 82,
+    "booking_id": "B0290",
+    "rating": 4,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 83,
+    "booking_id": "B0559",
+    "rating": 4,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": [
+      "central",
+      "slow wifi",
+      "friendly host"
+    ]
+  },
+  {
+    "review_id": 84,
+    "booking_id": "B0039",
+    "rating": 4,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "central",
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 85,
+    "booking_id": "B0171",
+    "rating": 1,
+    "guest": {
+      "name": "Lê Thảo",
+      "country": "Vietnam"
+    },
+    "tags": [
+      "quiet"
+    ]
+  },
+  {
+    "review_id": 86,
+    "booking_id": "B0433",
+    "rating": 4,
+    "guest": {
+      "name": "Mina Kim",
+      "country": "South Korea"
+    },
+    "tags": [
+      "quiet",
+      "central"
+    ]
+  },
+  {
+    "review_id": 87,
+    "booking_id": "B0566",
+    "rating": 4,
+    "guest": {
+      "name": "Noah Weber",
+      "country": "Germany"
+    },
+    "tags": [
+      "central",
+      "good breakfast"
+    ]
+  },
+  {
+    "review_id": 88,
+    "booking_id": "B0009",
+    "rating": 3,
+    "guest": {
+      "name": "Trần Minh",
+      "country": "Vietnam"
+    },
+    "tags": []
+  },
+  {
+    "review_id": 89,
+    "booking_id": "B0466",
+    "rating": 5,
+    "guest": {
+      "name": "Lucas Martin",
+      "country": "France"
+    },
+    "tags": [
+      "slow wifi"
+    ]
+  },
+  {
+    "review_id": 90,
+    "booking_id": "B0500",
+    "rating": 4,
+    "guest": {
+      "name": "Emma Clark",
+      "country": "Australia"
+    },
+    "tags": []
+  }
+]

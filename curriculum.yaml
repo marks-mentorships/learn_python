@@ -219,6 +219,7 @@ stages:
         exercise: exercises/stage3/price_report.py
         original: originals/stage3/price_report.py
         test:     checks/stage3/test_price_report.py
+        given:    exercises/stage3/price_tools.py   # imported by the exercise; the engine ignores this key
         hints:    hints/stage3/price_report.md
         quiz:     quiz/stage3.yaml
         verifier: local
@@ -479,6 +480,7 @@ stages:
         exercise: exercises/stage8/test_refunds.py
         original: originals/stage8/test_refunds.py
         test:     checks/stage8/test_test_refunds.py
+        given:    exercises/stage8/refunds.py   # imported by the exercise; the engine ignores this key
         hints:    hints/stage8/test_refunds.md
         verifier: local
 

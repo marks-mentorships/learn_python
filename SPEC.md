@@ -56,7 +56,7 @@ description = "Learn Python for data: an interactive terminal course."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.0",
+    "learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.1",
     "pandas==3.1.2",
     "duckdb==2.0.1",
     "requests==2.34.2",
@@ -86,7 +86,7 @@ Commit `uv.lock`: `uv sync` installs from it. The other files at the root (`cli/
 | `lessons/stageN/<id>.md`, `.html` | Lesson pages |
 | `exercises/stageN/<id>.py` | The learner's file, with the task in its docstring |
 | `originals/stageN/<id>.py` | The same bytes, for the reset key |
-| `exercises/stage3/price_tools.py`, `exercises/stage8/refunds.py` | Two given files that exercises import. They have no original |
+| `exercises/stage3/price_tools.py`, `exercises/stage8/refunds.py` | Two given files that exercises import. They have no original; `given:` in `curriculum.yaml` names them, so that lint knows they are used |
 | `solutions/stageN/<id>.py` | Reference solutions, used by the course tests |
 | `checks/stageN/test_<id>.py` | The check that `v` runs |
 | `checks/helpers.py`, `checks/conftest.py` | Shared by all checks |
@@ -95,7 +95,7 @@ Commit `uv.lock`: `uv sync` installs from it. The other files at the root (`cli/
 | `images/stageN/<id>/` | One drawing per lesson |
 | `workspace/` | Files that the learner's scripts write. Ignored by git |
 
-`.gitignore`: `.venv/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `build/`, `.DS_Store`, `progress.txt`, `curriculum.html`, `certificate.html`, `workspace/`.
+`.gitignore`: `.venv/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `build/`, `.DS_Store`, `progress.txt`, `curriculum.html`, `certificate.html`, `workspace/`, `drawings/node_modules`.
 
 ## Verifier design
 

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python-learn"
+version = "0.1.0"
+description = "Learn Python for data: an interactive terminal course."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.1",
+    "pandas==3.1.2",
+    "duckdb==2.0.1",
+    "requests==2.34.2",
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+python-learn = "cli.main:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cli*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
