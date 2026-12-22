@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Comprehensions and sorting</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Comprehensions and sorting</h1>
+<h2>From loop to comprehension</h2>
+<p>You know how to build a list with a loop:</p>
+<pre><code class="language-python">bookings = [
+    {&quot;booking_id&quot;: &quot;B1&quot;, &quot;city&quot;: &quot;Hue&quot;, &quot;nights&quot;: 5},
+    {&quot;booking_id&quot;: &quot;B2&quot;, &quot;city&quot;: &quot;Hanoi&quot;, &quot;nights&quot;: 2},
+    {&quot;booking_id&quot;: &quot;B3&quot;, &quot;city&quot;: &quot;Hue&quot;, &quot;nights&quot;: 4},
+]
+
+long_ids = []
+for b in bookings:
+    if b[&quot;nights&quot;] &gt; 3:
+        long_ids.append(b[&quot;booking_id&quot;])
+print(long_ids)
+</code></pre>
+<pre><code class="language-text">['B1', 'B3']
+</code></pre>
+<p>A <strong>list comprehension</strong> builds the same list in one line:</p>
+<pre><code class="language-python">print([b[&quot;booking_id&quot;] for b in bookings if b[&quot;nights&quot;] &gt; 3])
+</code></pre>
+<pre><code class="language-text">['B1', 'B3']
+</code></pre>
+<p>Read it as: this value, for each row, if the condition holds. It matches SQL:</p>
+<table>
+<thead>
+<tr>
+<th>Comprehension</th>
+<th>SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b["booking_id"]</code></td>
+<td><code>SELECT booking_id</code></td>
+</tr>
+<tr>
+<td><code>for b in bookings</code></td>
+<td><code>FROM bookings</code></td>
+</tr>
+<tr>
+<td><code>if b["nights"] &gt; 3</code></td>
+<td><code>WHERE nights &gt; 3</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>if</code> part is optional. Without it you get one value per row.</p>
+<p><img alt="The comprehension with its three parts underlined. The value b[&quot;booking_id&quot;] points to SELECT, for b in bookings points to FROM, and if b[&quot;nights&quot;] &gt; 3 points to WHERE. The result is B1 and B3." src="../../images/stage3/comprehensions_and_sorting/01_select_from_where.png" /></p>
+<h2>Dictionary comprehension</h2>
+<p>Use <code>{key: value for ...}</code> to build a dictionary, for example to look up an amount by booking id:</p>
+<pre><code class="language-python">bookings = [
+    {&quot;booking_id&quot;: &quot;B1&quot;, &quot;city&quot;: &quot;Hue&quot;, &quot;amount_vnd&quot;: 900},
+    {&quot;booking_id&quot;: &quot;B2&quot;, &quot;city&quot;: &quot;Hanoi&quot;, &quot;amount_vnd&quot;: 1500},
+    {&quot;booking_id&quot;: &quot;B3&quot;, &quot;city&quot;: &quot;Hue&quot;, &quot;amount_vnd&quot;: 1500},
+]
+print({b[&quot;booking_id&quot;]: b[&quot;amount_vnd&quot;] for b in bookings})
+</code></pre>
+<pre><code class="language-text">{'B1': 900, 'B2': 1500, 'B3': 1500}
+</code></pre>
+<p>The next examples use the same three rows.</p>
+<h2>Sets</h2>
+<p>A <strong>set</strong> keeps each value once, like <code>SELECT DISTINCT</code>. Curly brackets without a colon build one: <code>{b["city"] for b in bookings}</code>.</p>
+<p>A set has no fixed order. Pass it to <code>sorted(...)</code> to get a list in order:</p>
+<pre><code class="language-python">print(sorted({b[&quot;city&quot;] for b in bookings}))
+</code></pre>
+<pre><code class="language-text">['Hanoi', 'Hue']
+</code></pre>
+<h2>Sorting rows</h2>
+<p><code>sorted</code> cannot compare two dictionaries. You tell it what to sort by with <code>key</code>, like <code>ORDER BY</code>:</p>
+<pre><code class="language-python">rows = sorted(bookings, key=lambda b: b[&quot;amount_vnd&quot;], reverse=True)
+print([b[&quot;booking_id&quot;] for b in rows])
+</code></pre>
+<pre><code class="language-text">['B2', 'B3', 'B1']
+</code></pre>
+<ul>
+<li><code>lambda b: b["amount_vnd"]</code> is a small function without a name. It takes a row <code>b</code> and gives back the amount.</li>
+<li><code>reverse=True</code> sorts from high to low.</li>
+</ul>
+<p><code>sorted</code> returns a new list. <code>.sort()</code> changes the list you have and returns <code>None</code>:</p>
+<pre><code class="language-python">amounts = [900, 1500, 700]
+print(sorted(amounts))
+print(amounts)
+print(amounts.sort())
+print(amounts)
+</code></pre>
+<pre><code class="language-text">[700, 900, 1500]
+[900, 1500, 700]
+None
+[700, 900, 1500]
+</code></pre>
+<h2>Ties</h2>
+<p>B2 and B3 have the same amount. To decide between them, sort by a <strong>tuple</strong>: a few values in brackets. Python compares the first values. When they are equal, it compares the second.</p>
+<pre><code class="language-python">rows = sorted(bookings, key=lambda b: (-b[&quot;amount_vnd&quot;], b[&quot;city&quot;]))
+print([b[&quot;booking_id&quot;] for b in rows])
+</code></pre>
+<pre><code class="language-text">['B2', 'B3', 'B1']
+</code></pre>
+<p>The minus sign makes numbers go from high to low. The cities still go from A to Z, so Hanoi (B2) comes before Hue (B3).</p>
+<h2>When not to</h2>
+<p>Use a comprehension for one value and at most one condition. If you need more than that, write the loop. It is easier to read.</p>
+<h2>Worked example</h2>
+<pre><code class="language-python">bookings = [
+    {&quot;booking_id&quot;: &quot;B1&quot;, &quot;city&quot;: &quot;Hue&quot;, &quot;amount_vnd&quot;: 900},
+    {&quot;booking_id&quot;: &quot;B2&quot;, &quot;city&quot;: &quot;Hanoi&quot;, &quot;amount_vnd&quot;: 1500},
+    {&quot;booking_id&quot;: &quot;B3&quot;, &quot;city&quot;: &quot;Hue&quot;, &quot;amount_vnd&quot;: 1500},
+]
+print([b[&quot;booking_id&quot;] for b in bookings if b[&quot;amount_vnd&quot;] &gt; 1000])
+print({b[&quot;booking_id&quot;]: b[&quot;amount_vnd&quot;] for b in bookings})
+print(sorted({b[&quot;city&quot;] for b in bookings}))
+print([b[&quot;booking_id&quot;] for b in sorted(bookings, key=lambda b: (-b[&quot;amount_vnd&quot;], b[&quot;city&quot;]))])
+</code></pre>
+<pre><code class="language-text">['B2', 'B3']
+{'B1': 900, 'B2': 1500, 'B3': 1500}
+['Hanoi', 'Hue']
+['B2', 'B3', 'B1']
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Writing <code>rows = rows.sort()</code>.</strong> <code>.sort()</code> returns <code>None</code>, so your rows are gone.</li>
+<li><strong>Sorting the caller&rsquo;s list with <code>.sort()</code>.</strong> The caller&rsquo;s order changes too. Use <code>sorted</code>.</li>
+<li><strong>Forgetting the colon in a dictionary comprehension.</strong> Without <code>key: value</code> you build a set.</li>
+<li><strong>Expecting a set to keep its order.</strong> Use <code>sorted(...)</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

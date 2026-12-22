@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Functions</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Functions</h1>
+<h2>Why functions</h2>
+<p>A <strong>function</strong> is one name for a piece of work. You write the work once and call it for every booking. You can also test it alone.</p>
+<p>In SQL you call functions such as <code>ROUND</code> and <code>SUM</code>. In Python you also write your own.</p>
+<p>From here on, the exercises give you the <code>def</code> line and you write the body.</p>
+<h2>Anatomy</h2>
+<pre><code class="language-python">def stay_cost(price, nights, cleaning_fee=150_000):
+    &quot;&quot;&quot;Price of one stay in VND.&quot;&quot;&quot;
+    return price * nights + cleaning_fee
+</code></pre>
+<ul>
+<li><code>def</code> starts a function. <code>stay_cost</code> is its name. The line ends with a colon.</li>
+<li>The <strong>parameters</strong> <code>price</code>, <code>nights</code> and <code>cleaning_fee</code> are names for the values that come in.</li>
+<li>The <strong>body</strong> is every indented line below the <code>def</code> line.</li>
+<li>The <strong>docstring</strong> is the text in triple quotes. It says what the function does.</li>
+<li><code>return</code> sends the result back.</li>
+</ul>
+<p>Defining a function runs nothing. The body runs when you <strong>call</strong> the function, with brackets:</p>
+<pre><code class="language-python">print(stay_cost(850_000, 3))
+</code></pre>
+<pre><code class="language-text">2700000
+</code></pre>
+<p><img alt="A box labelled stay_cost. Arrows go in with 850_000 for price and 3 for nights, and a dashed arrow with cleaning_fee=150_000. One arrow labelled return comes out with 2_700_000. A note says print writes to the screen, not to the caller." src="../../images/stage3/functions/01_in_and_out.png" /></p>
+<h2><code>return</code> is not <code>print</code></h2>
+<p><code>return</code> hands a value back to the <strong>caller</strong>, the line that called the function. The caller can store it and use it again. <code>print</code> only shows text on the screen.</p>
+<p>A function without <code>return</code> gives back <code>None</code>:</p>
+<pre><code class="language-python">def show_cost(price, nights):
+    print(price * nights)
+
+
+result = show_cost(500_000, 2)
+print(result)
+</code></pre>
+<pre><code class="language-text">1000000
+None
+</code></pre>
+<p>The first line of output comes from the <code>print</code> inside the function. <code>result</code> holds <code>None</code>, so the price is lost to the program.</p>
+<h2>Default values</h2>
+<p><code>cleaning_fee=150_000</code> is a <strong>default value</strong>. The caller may leave that argument out, or pass it by name:</p>
+<pre><code class="language-python">print(stay_cost(850_000, 3))
+print(stay_cost(850_000, 3, cleaning_fee=0))
+</code></pre>
+<pre><code class="language-text">2700000
+2550000
+</code></pre>
+<p>An <strong>argument</strong> is a value you pass in a call. Parameters with a default go after the ones without.</p>
+<h2><code>None</code> means &ldquo;no value&rdquo;</h2>
+<p><code>None</code> stands for a missing value, like <code>NULL</code> in SQL. Test for it with <code>is None</code>.</p>
+<pre><code class="language-python">def label(amount):
+    if amount is None:
+        return &quot;no value&quot;
+    return f&quot;{amount:,} VND&quot;
+
+
+print(label(None))
+print(label(0))
+</code></pre>
+<pre><code class="language-text">no value
+0 VND
+</code></pre>
+<p>Do not write <code>if not amount</code> for this. It is also true for <code>0</code> and <code>""</code>, and 0 is a real amount:</p>
+<pre><code class="language-python">print(not 0, not &quot;&quot;, not None)
+</code></pre>
+<pre><code class="language-text">True True True
+</code></pre>
+<h2>Leaving early</h2>
+<p>A <code>return</code> inside an <code>if</code> ends the function at once. The lines below it do not run. <code>label</code> above does this: handle the odd cases first, then write the normal case without extra indentation.</p>
+<h2>Worked example</h2>
+<p>Save this as a file, or read it line by line:</p>
+<pre><code class="language-python">def stay_cost(price, nights, cleaning_fee=150_000):
+    &quot;&quot;&quot;Price of one stay in VND.&quot;&quot;&quot;
+    return price * nights + cleaning_fee
+
+
+print(stay_cost(850_000, 3))
+print(stay_cost(850_000, 3, cleaning_fee=0))
+
+
+def show_cost(price, nights):
+    print(price * nights)
+
+
+result = show_cost(500_000, 2)
+print(result)
+</code></pre>
+<pre><code class="language-text">2700000
+2550000
+1000000
+None
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>return</code> inside a loop by accident.</strong> The function ends at the first item:</li>
+</ul>
+<pre><code class="language-python">def total(nights_list):
+    result = 0
+    for nights in nights_list:
+        result = result + nights
+        return result
+
+
+print(total([2, 10, 8]))
+</code></pre>
+<pre><code class="language-text">2
+</code></pre>
+<p>Move <code>return result</code> left, to line up with <code>for</code>. Then it runs after the loop.</p>
+<ul>
+<li><strong>Defining a function and never calling it.</strong> The file runs and prints nothing.</li>
+<li><strong>Leaving out the brackets.</strong> <code>stay_cost</code> is the function itself. <code>stay_cost(850_000, 3)</code> calls it.</li>
+<li><strong>Using <code>print</code> where you need <code>return</code>.</strong> A check sees <code>None</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

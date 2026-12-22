@@ -1,0 +1,142 @@
+topic: stage3
+questions:
+  - id: stage3_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: |
+      What does this code print?
+
+      ```python
+      def double(x):
+          print(x * 2)
+
+      result = double(4)
+      print(result)
+      ```
+    options:
+      a: "`8` and then `None`"
+      b: "`8` and then `8`"
+      c: "Only `8`"
+      d: "`None` and then `None`"
+    answer: a
+    explanation: |
+      `print` inside the function shows `8` on the screen. The function has no `return`, so `result` holds `None`.
+    related_item: functions
+
+  - id: stage3_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A function reaches the end of its body without a `return`. What does the caller get?"
+    options:
+      a: "`0`"
+      b: "`None`"
+      c: "`False`"
+      d: "An error"
+    answer: b
+    explanation: |
+      Without `return`, a function gives back `None`. It is not an error, so the mistake often shows up later.
+    related_item: functions
+
+  - id: stage3_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: |
+      What does this code print?
+
+      ```python
+      def stay_cost(price, nights, fee=100):
+          return price * nights + fee
+
+      print(stay_cost(10, 2), stay_cost(10, 2, fee=0))
+      ```
+    options:
+      a: "`20 20`"
+      b: "`120 120`"
+      c: "`120 20`"
+      d: "`20 120`"
+    answer: c
+    explanation: |
+      The first call leaves `fee` out, so the default `100` is used. The second call passes `fee=0`.
+    related_item: stay_cost
+
+  - id: stage3_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`amount` is `None` when there is no value, and `0` is a real amount. Which test is true only when there is no value?"
+    options:
+      a: "`if not amount:`"
+      b: "`if amount == 0:`"
+      c: "`if len(str(amount)) == 0:`"
+      d: "`if amount is None:`"
+    answer: d
+    explanation: |
+      `not amount` is also true for `0` and `""`. `is None` is true only for `None`.
+    related_item: parse_amount
+
+  - id: stage3_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: |
+      What does this code print?
+
+      ```python
+      nights = [2, 7, 10, 3]
+      print([n * 10 for n in nights if n >= 7])
+      ```
+    options:
+      a: "`[20, 70, 100, 30]`"
+      b: "`[70, 100]`"
+      c: "`[7, 10]`"
+      d: "`[100]`"
+    answer: b
+    explanation: |
+      The `if` keeps `7` and `10`. The value part, `n * 10`, is then applied to each kept number. It works like `SELECT n * 10 ... WHERE n >= 7`.
+    related_item: pick_rows
+
+  - id: stage3_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: |
+      What does this code print?
+
+      ```python
+      cities = ["Hue", "Hanoi", "Hue"]
+      print(sorted(set(cities)))
+      ```
+    options:
+      a: "`['Hue', 'Hanoi', 'Hue']`"
+      b: "`['Hanoi', 'Hue', 'Hue']`"
+      c: "`['Hanoi', 'Hue']`"
+      d: "`['Hue']`"
+    answer: c
+    explanation: |
+      A set keeps each value once, so the second `Hue` goes. `sorted` gives back a list in alphabetical order.
+    related_item: pick_rows
+
+  - id: stage3_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In `sorted(rows, key=lambda row: row[\"price_vnd\"])`, what does `key=` do?"
+    options:
+      a: "It says what value to compare for each row"
+      b: "It keeps only the rows that have that column"
+      c: "It returns the prices instead of the rows"
+      d: "It changes the order of `rows` itself"
+    answer: a
+    explanation: |
+      `key` is a function that runs for each row and gives the value to sort by. The result is a new list of the same rows, and `rows` stays as it was.
+    related_item: top_listings
+
+  - id: stage3_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `if __name__ == \"__main__\":` protect?"
+    options:
+      a: "Functions, so other files cannot import them"
+      b: "The file, so that nobody can edit it by accident"
+      c: "Code that should not run on import"
+      d: "Variables, so that their values cannot change"
+    answer: c
+    explanation: |
+      The condition is true only for the file you started. When another file imports this one, the block under it is skipped. Functions outside the block can still be imported.
+    related_item: price_report
