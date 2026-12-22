@@ -89,6 +89,7 @@ print(total, counts)
 <pre><code class="language-text">9 {'Hue': 3, 'Hanoi': 1}
 </code></pre>
 <p><code>counts.get(city, 0)</code> gives the count so far, or 0 the first time a city appears. Every booking is counted. Only confirmed ones add nights to <code>total</code>.</p>
+<p><code>total += booking["nights"]</code> is a shorter way to write <code>total = total + booking["nights"]</code>. You will see <code>+=</code> in later lessons.</p>
 <p><img alt="Four bookings reach the check if status == &quot;confirmed&quot; one by one. Three pass and the total grows from 0 to 3, 5 and 9. The cancelled booking of 7 nights is turned away and the total stays 5." src="../../images/stage2/if_and_for/01_running_total.png" /></p>
 <h2>Count and leave</h2>
 <p><code>range(3)</code> gives the numbers 0, 1 and 2. Use it to repeat something a fixed number of times.</p>

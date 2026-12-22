@@ -38,7 +38,7 @@ def test_gives_up_after_the_last_try(api, waits):
         get(f"{api.url}/rate", tries=2)
     except requests.HTTPError:
         check("the number of requests with tries=2", len(api.log), 2)
-        return check("the waits with tries=2", waits, [1.0])
+        return check("the waits with tries=2 (no wait after the last try)", waits, [1.0])
     pytest.fail("with tries=2 the server still fails, so requests.HTTPError must be raised")
 
 

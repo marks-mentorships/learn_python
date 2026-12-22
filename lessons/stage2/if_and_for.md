@@ -110,6 +110,8 @@ print(total, counts)
 
 `counts.get(city, 0)` gives the count so far, or 0 the first time a city appears. Every booking is counted. Only confirmed ones add nights to `total`.
 
+`total += booking["nights"]` is a shorter way to write `total = total + booking["nights"]`. You will see `+=` in later lessons.
+
 ![Four bookings reach the check if status == "confirmed" one by one. Three pass and the total grows from 0 to 3, 5 and 9. The cancelled booking of 7 nights is turned away and the total stays 5.](../../images/stage2/if_and_for/01_running_total.png)
 
 ## Count and leave

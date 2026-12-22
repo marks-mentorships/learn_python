@@ -3,6 +3,7 @@
 import ast
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -76,6 +77,11 @@ def check(what, actual, expected):
     """Fail with one sentence when actual is not the same as expected."""
     __tracebackhide__ = True
     if actual is None and expected is not None:
-        pytest.fail(f"{what} is None: set it, or `return` it from the function")
+        if re.match(r"\w+\(", what):  # a call, such as "top_listings(rows, 3)"
+            pytest.fail(f"{what} gave None: end the function with `return` and the result. `print` does not return it")
+        pytest.fail(f"{what} is None: give it a value, or `return` it if a function makes it")
     if not same(actual, expected):
-        pytest.fail(f"{what}: expected {expected!r}, got {actual!r}")
+        message = f"{what}: expected {expected!r}, got {actual!r}"
+        if "  " in message:  # the engine prints several spaces as one, which would hide the mistake
+            message = re.sub("  +", lambda run: "␣" * len(run[0]), message) + " (␣ is a space)"
+        pytest.fail(message)

@@ -23,7 +23,7 @@ Run it:   python exercises/stage8/nightly_load.py 2026-03
 Check it: press v in the course window.
 """
 
-import sys
+import argparse
 from pathlib import Path
 
 import duckdb
@@ -55,5 +55,8 @@ def run(base_url, db_path, month):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Load one month of bookings.")
+    parser.add_argument("month", help="for example 2026-03")
+    args = parser.parse_args()
     Path("workspace").mkdir(exist_ok=True)
-    print(run("http://127.0.0.1:8642", "workspace/nightly.duckdb", sys.argv[1]), "rows")
+    print(run("http://127.0.0.1:8642", "workspace/nightly.duckdb", args.month), "rows")

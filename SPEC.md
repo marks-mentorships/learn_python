@@ -257,7 +257,8 @@ The engine's `LocalVerifier` runs one pytest file per exercise with `-v --captur
 - Learner code runs **inside a test**, never at import time or in a fixture. An error then shows its own message, not "collection error".
 - A test that runs longer than 10 seconds fails with a message, so an endless loop cannot hang the course.
 - Text printed by learner code is dropped during the test. A check that needs the text uses `redirect_stdout` itself, never `capsys`. Without this, `print("x", end="")` glues itself to pytest's `FAILED` and the engine loses that result.
-- `check()` fails with one plain sentence that fits the engine's 200-character limit.
+- `check()` fails with one plain sentence that fits the engine's 200-character limit. It shows several spaces in a row as `␣␣`, because the engine prints them as one.
+- An error in learner code names the line and the file. A `pytest.fail` or `check` inside an `except` block shows its own message, not the error that was caught.
 
 **File** `checks/helpers.py`:
 
@@ -267,6 +268,7 @@ The engine's `LocalVerifier` runs one pytest file per exercise with `-v --captur
 import ast
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -340,9 +342,14 @@ def check(what, actual, expected):
     """Fail with one sentence when actual is not the same as expected."""
     __tracebackhide__ = True
     if actual is None and expected is not None:
-        pytest.fail(f"{what} is None: set it, or `return` it from the function")
+        if re.match(r"\w+\(", what):  # a call, such as "top_listings(rows, 3)"
+            pytest.fail(f"{what} gave None: end the function with `return` and the result. `print` does not return it")
+        pytest.fail(f"{what} is None: give it a value, or `return` it if a function makes it")
     if not same(actual, expected):
-        pytest.fail(f"{what}: expected {expected!r}, got {actual!r}")
+        message = f"{what}: expected {expected!r}, got {actual!r}"
+        if "  " in message:  # the engine prints several spaces as one, which would hide the mistake
+            message = re.sub("  +", lambda run: "␣" * len(run[0]), message) + " (␣ is a space)"
+        pytest.fail(message)
 ```
 
 **File** `checks/conftest.py`:
@@ -354,11 +361,13 @@ import contextlib
 import io
 import signal
 import threading
+import traceback
+from pathlib import Path
 
 import pytest
 import requests
 
-from checks.helpers import SECONDS
+from checks.helpers import ROOT, SECONDS
 from tools.stub_api import make_server
 
 
@@ -378,7 +387,19 @@ def time_limit():
 def pytest_runtest_call(item):
     # A capsys fixture is no use here: pytest prints what it holds just before it prints PASSED or FAILED.
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        return (yield)
+        try:
+            return (yield)
+        except pytest.fail.Exception as failure:
+            # The engine shows the first error of a chain. Hide the one that was being handled, show our message.
+            failure.__suppress_context__ = True
+            raise
+        except Exception as error:
+            lines = [frame for frame in traceback.extract_tb(error.__traceback__)
+                     if (ROOT / "exercises") in Path(frame.filename).parents]
+            if not lines:
+                raise
+            where = f"line {lines[-1].lineno} of {Path(lines[-1].filename).name}"
+            raise pytest.fail.Exception(f"{where}: {type(error).__name__}: {error}") from None
 
 
 @pytest.fixture
@@ -951,7 +972,8 @@ People typed city names by hand. Repair one.
 
     city      raw_city without spaces at the ends, in title case ("Hoi An"),
               and with the common typo "Hanio" changed to "Hanoi"
-    code      the first three letters of city, in capitals ("HAN")
+    code      the first three characters of city, in capitals ("HAN").
+              A space counts as a character.
     is_hanoi  True when city is "Hanoi", otherwise False
 
 The check runs your file again with other cities.
@@ -1298,7 +1320,7 @@ def test_another_booking():
 1. *Decisions.* `if`, `elif`, `else`. Python takes the first branch that is true and skips the rest, so order matters. Comparisons: `== != < <= > >=`, joined with `and`, `or`, `not`.
 2. *Indentation is the block.* Four spaces. The lines that belong to the `if` or the `for` are the indented ones.
 3. *Loops.* `for booking in bookings:` runs the block once per item.
-4. *The running total.* Set `total = 0` before the loop and add inside it. The same pattern counts per group in a dictionary: `counts[city] = counts.get(city, 0) + 1`.
+4. *The running total.* Set `total = 0` before the loop and add inside it. `total += x` is short for `total = total + x`. The same pattern counts per group in a dictionary: `counts[city] = counts.get(city, 0) + 1`.
 5. *Count and leave.* `range(3)` gives 0, 1, 2. `continue` skips to the next item. `break` ends the loop.
 6. *Common mistakes.* `if status = "confirmed"` (needs `==`). Setting the total to 0 inside the loop. Checking the widest case first, so that later branches never run.
 
@@ -4247,7 +4269,7 @@ def test_gives_up_after_the_last_try(api, waits):
         get(f"{api.url}/rate", tries=2)
     except requests.HTTPError:
         check("the number of requests with tries=2", len(api.log), 2)
-        return check("the waits with tries=2", waits, [1.0])
+        return check("the waits with tries=2 (no wait after the last try)", waits, [1.0])
     pytest.fail("with tries=2 the server still fails, so requests.HTTPError must be raised")
 
 
@@ -4777,7 +4799,7 @@ Run it:   python exercises/stage8/nightly_load.py 2026-03
 Check it: press v in the course window.
 """
 
-import sys
+import argparse
 from pathlib import Path
 
 import duckdb
@@ -4809,8 +4831,11 @@ def run(base_url, db_path, month):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Load one month of bookings.")
+    parser.add_argument("month", help="for example 2026-03")
+    args = parser.parse_args()
     Path("workspace").mkdir(exist_ok=True)
-    print(run("http://127.0.0.1:8642", "workspace/nightly.duckdb", sys.argv[1]), "rows")
+    print(run("http://127.0.0.1:8642", "workspace/nightly.duckdb", args.month), "rows")
 ```
 
 **Solution** `solutions/stage8/nightly_load.py`:
@@ -4910,7 +4935,7 @@ def test_a_failed_load_keeps_the_old_rows(db):
     try:
         load_month(db, "2026-03", [GOOD[0], {**GOOD[1], "amount_vnd": "not a number"}])
     except duckdb.Error:
-        return check("the table after a failed load", table(db), [("2026-03", 2, 350)])
+        return check("the table after a failed load (the old rows must still be there)", table(db), [("2026-03", 2, 350)])
     pytest.fail("a row that does not fit the table must raise DuckDB's error: do not hide it")
 
 
@@ -4936,6 +4961,7 @@ def test_empty_month_is_refused(api, db):
 
 - `tests/test_engine_smoke.py`, from the engine's template, runs the real command on a copy of the course. For all 37 exercises, the scaffold must fail and the solution must pass. It took 85 seconds on a busy laptop.
 - `tests/test_data.py` runs `data/generate.py` into a temp folder and compares every file with the committed one.
+- `tests/test_messages.py` puts wrong answers in a copy of the course and checks the failure message that the learner sees.
 - `python-learn lint` must report no errors.
 
 **File** `tests/test_data.py`:

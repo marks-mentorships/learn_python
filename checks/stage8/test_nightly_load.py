@@ -48,7 +48,7 @@ def test_a_failed_load_keeps_the_old_rows(db):
     try:
         load_month(db, "2026-03", [GOOD[0], {**GOOD[1], "amount_vnd": "not a number"}])
     except duckdb.Error:
-        return check("the table after a failed load", table(db), [("2026-03", 2, 350)])
+        return check("the table after a failed load (the old rows must still be there)", table(db), [("2026-03", 2, 350)])
     pytest.fail("a row that does not fit the table must raise DuckDB's error: do not hide it")
 
 

@@ -4,11 +4,13 @@ import contextlib
 import io
 import signal
 import threading
+import traceback
+from pathlib import Path
 
 import pytest
 import requests
 
-from checks.helpers import SECONDS
+from checks.helpers import ROOT, SECONDS
 from tools.stub_api import make_server
 
 
@@ -28,7 +30,19 @@ def time_limit():
 def pytest_runtest_call(item):
     # A capsys fixture is no use here: pytest prints what it holds just before it prints PASSED or FAILED.
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        return (yield)
+        try:
+            return (yield)
+        except pytest.fail.Exception as failure:
+            # The engine shows the first error of a chain. Hide the one that was being handled, show our message.
+            failure.__suppress_context__ = True
+            raise
+        except Exception as error:
+            lines = [frame for frame in traceback.extract_tb(error.__traceback__)
+                     if (ROOT / "exercises") in Path(frame.filename).parents]
+            if not lines:
+                raise
+            where = f"line {lines[-1].lineno} of {Path(lines[-1].filename).name}"
+            raise pytest.fail.Exception(f"{where}: {type(error).__name__}: {error}") from None
 
 
 @pytest.fixture
