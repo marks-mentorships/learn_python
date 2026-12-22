@@ -20,12 +20,12 @@ questions:
     prompt: "A variable `guests` holds a pandas DataFrame. How does `duckdb.sql` count its rows?"
     options:
       a: "`SELECT COUNT(*) FROM guests`"
-      b: "`SELECT COUNT(*) FROM 'guests'`"
+      b: "`SELECT COUNT(*) FROM 'guests.csv'`"
       c: "`SELECT COUNT(*) FROM $guests`"
       d: "`SELECT COUNT(*) FROM {guests}`"
     answer: a
     explanation: |
-      DuckDB reads a DataFrame by the name of the Python variable. Quotes make DuckDB look for a file, and `$` is for values, not for tables.
+      DuckDB reads a DataFrame by the name of the Python variable. A name that ends in `.csv` makes DuckDB look for a file, and `$` is for values, not for tables.
     related_item: query_frame
 
   - id: stage6_03

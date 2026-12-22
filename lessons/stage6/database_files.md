@@ -33,7 +33,7 @@ Run the examples on this page from the course folder. `workspace/` is ignored by
 While one program has the file open for writing, a second program that opens it gets an error. The message is long. It starts like this:
 
 ```text
-IOException: IO Error: Could not set lock on file
+_duckdb.IOException: IO Error: Could not set lock on file
 ```
 
 Close the other program, or wait for it to finish, then run your script again.

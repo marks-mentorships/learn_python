@@ -33,7 +33,7 @@ with duckdb.connect(&quot;workspace/demo.duckdb&quot;) as con:
 <h2>Close the connection</h2>
 <p><code>with duckdb.connect(path) as con:</code> closes the connection when the indented block ends, also when an error stops the block.</p>
 <p>While one program has the file open for writing, a second program that opens it gets an error. The message is long. It starts like this:</p>
-<pre><code class="language-text">IOException: IO Error: Could not set lock on file
+<pre><code class="language-text">_duckdb.IOException: IO Error: Could not set lock on file
 </code></pre>
 <p>Close the other program, or wait for it to finish, then run your script again.</p>
 <h2>Run statements</h2>

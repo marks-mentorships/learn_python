@@ -9,7 +9,7 @@ highlight(1270,370,360,110);
 cyl(700,320,300,240); cyl(1300,320,300,240);
 text('600 rows',850,460,48); text('1200 rows',1450,460,48);
 arrow([[1030,440],[1150,420],[1270,440]],{stroke:BLUE});
-text('twice the rows',1150,370,36,'middle',BLUE);
+text('twice the rows',1150,345,36,'middle',BLUE);
 
 text('CREATE OR REPLACE',290,790,48); text('TABLE',290,850,48); text('builds the table new',290,915,38);
 cyl(700,710,300,240); cyl(1300,710,300,240);
