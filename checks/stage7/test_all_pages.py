@@ -16,6 +16,11 @@ def test_a_hundred_rows_per_page(api):
     check("the number of requests", len(api.log), 6)
 
 
+def test_the_requests_have_a_timeout(api):
+    load("stage7", "all_pages").all_bookings(api.url, month="2026-03")
+    check("the timeout of your requests", api.timeouts, {10})
+
+
 def test_one_month(api):
     rows = load("stage7", "all_pages").all_bookings(api.url, month="2026-03")
     check("the number of rows for 2026-03", None if rows is None else len(rows), 99)

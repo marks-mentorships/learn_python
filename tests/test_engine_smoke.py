@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def verify(course: Path, item_id: str) -> str:
     (course / "progress.txt").write_text(f"{item_id}\n", encoding="utf-8")
-    env = {**os.environ, "PYTHONPATH": str(course), "PYTHONDONTWRITEBYTECODE": "1", "COLUMNS": "200"}
+    env = {**os.environ, "PYTHONPATH": str(course), "COLUMNS": "200"}
     env.pop("STATE_DIR", None)
     env.pop("COURSE_ROOT", None)
     done = subprocess.run([sys.executable, "-m", "cli.main", "verify"], cwd=course, env=env,

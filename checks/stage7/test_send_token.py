@@ -9,6 +9,12 @@ def test_total(api, monkeypatch):
     check("total_paid(...)", load("stage7", "send_token").total_paid(api.url), sum(row["price_vnd"] * 10 for row in api.listings))
 
 
+def test_the_request_has_a_timeout(api, monkeypatch):
+    monkeypatch.setenv("PRACTICE_API_TOKEN", "demo-token")
+    load("stage7", "send_token").total_paid(api.url)
+    check("the timeout of your request", api.timeouts, {10})
+
+
 def test_the_token_comes_from_the_environment(api, monkeypatch):
     api.token = "another-token"
     monkeypatch.setenv("PRACTICE_API_TOKEN", "another-token")

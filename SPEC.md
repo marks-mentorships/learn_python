@@ -325,12 +325,23 @@ def last_error(run):
     return lines[-1] if lines else "no error text"
 
 
+def same(actual, expected):
+    """Equal, but 3.0 is not accepted for the whole number 3, also inside lists and dictionaries."""
+    if actual != expected:
+        return False
+    if isinstance(expected, dict):
+        return all(same(actual[key], expected[key]) for key in expected)
+    if isinstance(expected, (list, tuple)):
+        return all(map(same, actual, expected))
+    return isinstance(actual, float) == isinstance(expected, float)
+
+
 def check(what, actual, expected):
-    """Fail with one sentence when actual != expected."""
+    """Fail with one sentence when actual is not the same as expected."""
     __tracebackhide__ = True
     if actual is None and expected is not None:
         pytest.fail(f"{what} is None: set it, or `return` it from the function")
-    if actual != expected:
+    if not same(actual, expected):
         pytest.fail(f"{what}: expected {expected!r}, got {actual!r}")
 ```
 
@@ -345,6 +356,7 @@ import signal
 import threading
 
 import pytest
+import requests
 
 from checks.helpers import SECONDS
 from tools.stub_api import make_server
@@ -371,9 +383,16 @@ def pytest_runtest_call(item):
 
 @pytest.fixture
 def api(monkeypatch):
-    """The practice API on a free port. `api.url` is its address, `api.log` the requests it received."""
+    """The practice API on a free port: `api.url`, `api.log` (requests received), `api.timeouts` (timeouts used)."""
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     server = make_server(port=0)
+    server.timeouts, real = set(), requests.Session.request
+
+    def spy(self, method, url, **options):
+        server.timeouts.add(options.get("timeout"))
+        return real(self, method, url, **options)
+
+    monkeypatch.setattr(requests.Session, "request", spy)
     threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
     yield server
     server.shutdown()
@@ -851,7 +870,7 @@ print(total, deposit, full_weeks, extra_nights)
 from checks.helpers import check, load_with
 
 INPUTS = {"price_per_night": 850_000, "nights": 17, "cleaning_fee": 150_000}
-OTHER = {"price_per_night": 500_000, "nights": 7, "cleaning_fee": 90_000}
+OTHER = {"price_per_night": 500_000, "nights": 7, "cleaning_fee": 90_009}
 
 
 def results(inputs):
@@ -875,7 +894,7 @@ def test_weeks_and_nights():
 def test_other_inputs():
     values = results(OTHER)
     got = tuple(values[name] for name in ("total", "deposit", "full_weeks", "extra_nights"))
-    check("(total, deposit, full_weeks, extra_nights) for 7 nights at 500000 plus 90000", got, (3_590_000, 1_077_000, 1, 0))
+    check("(total, deposit, full_weeks, extra_nights) for 7 nights at 500000 plus 90009", got, (3_590_009, 1_077_003, 1, 0))
 ```
 
 **Pass or fail:** the four variables must be right for the inputs in the file and for a second set. **The untouched scaffold fails** because all four are `None`.
@@ -975,6 +994,7 @@ def results(raw_city):
 
 def test_the_typo():
     check("(city, code, is_hanoi) for '  HANIO '", results("  HANIO "), ("Hanoi", "HAN", True))
+    check("(city, code, is_hanoi) for 'hanio '", results("hanio "), ("Hanoi", "HAN", True))
 
 
 def test_a_clean_name_stays_the_same():
@@ -2624,7 +2644,8 @@ def error_text(path, required):
 
 
 def test_missing_columns():
-    check("the error text", error_text(DATA / "listings.csv", ["status", "city", "nights"]), "missing columns: status, nights")
+    check("the error text", error_text(DATA / "listings.csv", ["status", "city", "nights", "guests", "amount_vnd"]),
+          "missing columns: status, nights, guests, amount_vnd")
 
 
 def test_no_rows(tmp_path):
@@ -2770,15 +2791,17 @@ def test_price_per_night():
 
 
 def test_check_out():
+    if not pd.api.types.is_datetime64_any_dtype(column(frame(), "check_out")):
+        pytest.fail("check_out is not a date column: add pd.to_timedelta(...) to check_in")
     check("check_out of the first row", str(column(frame(), "check_out").iloc[0])[:10], "2026-01-21")
 
 
 def test_stay_over_the_end_of_a_month(tmp_path):
     path = tmp_path / "one.csv"
-    path.write_text("booking_id,check_in,nights,amount_vnd\nB1,2026-02-27,3,900\n", encoding="utf-8")
+    path.write_text("booking_id,check_in,nights,amount_vnd\nB1,2026-02-27,3,950\n", encoding="utf-8")
     df = frame(path)
     check("check_out for 3 nights from 2026-02-27", str(column(df, "check_out").iloc[0])[:10], "2026-03-02")
-    check("price_per_night for 900 over 3 nights", float(column(df, "price_per_night").iloc[0]), 300.0)
+    check("price_per_night for 950 over 3 nights", float(column(df, "price_per_night").iloc[0]), 950 / 3)
 ```
 
 **Pass or fail:** the frame must have 600 rows, a real date column, and two right new columns, also for a second file. **The untouched scaffold fails** because the function returns `None`.
@@ -2866,6 +2889,7 @@ def test_columns_and_index():
 def test_real_bookings():
     df = result(pd.read_csv(DATA / "bookings.csv"), 3)
     check("the top 3 of data/bookings.csv", df.values.tolist(), [["B0211", 10, 18_200_000], ["B0002", 10, 17_700_000], ["B0102", 10, 16_500_000]])
+    check("the number of rows without n", len(result(pd.read_csv(DATA / "bookings.csv"))), 5)
 ```
 
 **Pass or fail:** ids, column order and index must match for a small table with a tie, a cancelled row and a short stay, and for the real file. **The untouched scaffold fails** because the function returns `None`.
@@ -3211,6 +3235,8 @@ def test_amount_is_a_number():
     amounts = clean()["amount_vnd"]
     if not pd.api.types.is_numeric_dtype(amounts):
         pytest.fail(f"amount_vnd has type {amounts.dtype}: remove the commas, then use pd.to_numeric")
+    if not pd.api.types.is_integer_dtype(amounts):
+        pytest.fail(f"amount_vnd has type {amounts.dtype}, not a whole number type: remove the commas before pd.to_numeric")
     check("the sum of amount_vnd", int(amounts.sum()), 1_845_210_000)
 
 
@@ -3673,7 +3699,7 @@ from checks.helpers import DATA, check, load
 def db(tmp_path):
     path = str(tmp_path / "homestay.duckdb")
     with duckdb.connect(path) as con:
-        con.execute("CREATE TABLE bookings AS SELECT * FROM read_csv($path)", {"path": str(DATA / "bookings.csv")})
+        con.execute("CREATE TABLE bookings AS SELECT * FROM read_csv($path) ORDER BY booking_id DESC", {"path": str(DATA / "bookings.csv")})
     return path
 
 
@@ -3842,16 +3868,9 @@ def test_other_errors_are_raised(api, monkeypatch):
     pytest.fail("status 500 must raise requests.HTTPError: call response.raise_for_status()")
 
 
-def test_the_request_has_a_timeout(api, monkeypatch):
-    seen, real = [], requests.Session.request
-
-    def spy(self, method, url, **options):
-        seen.append(options.get("timeout"))
-        return real(self, method, url, **options)
-
-    monkeypatch.setattr(requests.Session, "request", spy)
+def test_the_request_has_a_timeout(api):
     load("stage7", "get_listing").get_listing(api.url, "L01")
-    check("the timeout of your request", seen, [10])
+    check("the timeout of your request", api.timeouts, {10})
 ```
 
 **Pass or fail:** a real listing must come back, 404 must give `None`, a 500 must raise `HTTPError`, and the request must carry `timeout=10`. **The untouched scaffold fails** all four, because it never sends a request.
@@ -3936,6 +3955,12 @@ from checks.helpers import check, load
 def test_total(api, monkeypatch):
     monkeypatch.setenv("PRACTICE_API_TOKEN", "demo-token")
     check("total_paid(...)", load("stage7", "send_token").total_paid(api.url), sum(row["price_vnd"] * 10 for row in api.listings))
+
+
+def test_the_request_has_a_timeout(api, monkeypatch):
+    monkeypatch.setenv("PRACTICE_API_TOKEN", "demo-token")
+    load("stage7", "send_token").total_paid(api.url)
+    check("the timeout of your request", api.timeouts, {10})
 
 
 def test_the_token_comes_from_the_environment(api, monkeypatch):
@@ -4090,6 +4115,11 @@ def test_a_hundred_rows_per_page(api):
     check("the number of requests", len(api.log), 6)
 
 
+def test_the_requests_have_a_timeout(api):
+    load("stage7", "all_pages").all_bookings(api.url, month="2026-03")
+    check("the timeout of your requests", api.timeouts, {10})
+
+
 def test_one_month(api):
     rows = load("stage7", "all_pages").all_bookings(api.url, month="2026-03")
     check("the number of rows for 2026-03", None if rows is None else len(rows), 99)
@@ -4200,6 +4230,11 @@ def get(url, **options):
 def test_works_on_the_third_try(api, waits):
     check("the answer of /rate", get(f"{api.url}/rate"), {"usd_vnd": 25400})
     check("the number of requests", len(api.log), 3)
+
+
+def test_the_requests_have_a_timeout(api, waits):
+    get(f"{api.url}/health")
+    check("the timeout of your request", api.timeouts, {10})
 
 
 def test_each_wait_is_twice_as_long(api, waits):
@@ -4355,6 +4390,7 @@ def run_tests(folder, old="", new=""):
     (folder / "refunds.py").write_text(code, encoding="utf-8")
     (folder / "test_refunds.py").write_text(path_of("stage8", "test_refunds").read_text(encoding="utf-8"), encoding="utf-8")
     env = {key: value for key, value in os.environ.items() if key not in ("PYTHONPATH", "PYTEST_ADDOPTS")}
+    env["PYTHONDONTWRITEBYTECODE"] = "1"  # a .pyc from a run in the same second would hide the broken version
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(folder), "test_refunds.py"]
     return subprocess.run(command, cwd=folder, env=env, capture_output=True, stdin=subprocess.DEVNULL, timeout=9).returncode
 

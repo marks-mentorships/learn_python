@@ -31,3 +31,4 @@ def test_columns_and_index():
 def test_real_bookings():
     df = result(pd.read_csv(DATA / "bookings.csv"), 3)
     check("the top 3 of data/bookings.csv", df.values.tolist(), [["B0211", 10, 18_200_000], ["B0002", 10, 17_700_000], ["B0102", 10, 16_500_000]])
+    check("the number of rows without n", len(result(pd.read_csv(DATA / "bookings.csv"))), 5)

@@ -8,6 +8,7 @@ def results(raw_city):
 
 def test_the_typo():
     check("(city, code, is_hanoi) for '  HANIO '", results("  HANIO "), ("Hanoi", "HAN", True))
+    check("(city, code, is_hanoi) for 'hanio '", results("hanio "), ("Hanoi", "HAN", True))
 
 
 def test_a_clean_name_stays_the_same():

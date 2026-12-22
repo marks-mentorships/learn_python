@@ -158,7 +158,7 @@ Two runs of `CREATE OR REPLACE TABLE` leave 24 rows. One `INSERT` doubles them.
 ## Common mistakes
 
 - **Using `INSERT` in a load script.** The second run adds every row again.
-- **Using the connection after the `with` block.** It is closed: `ConnectionException: Connection Error: Connection has already been closed`.
+- **Using the connection after the `with` block.** It is closed: `con.execute(...)` stops with `ConnectionException: Connection Error: Connection already closed!`.
 - **Committing the `.duckdb` file to git.** The script can build it again. Keep it in `workspace/`, or add it to `.gitignore`.
 - **Keeping the file open in another DuckDB window while the script runs.** The script gets `Could not set lock on file`.
 

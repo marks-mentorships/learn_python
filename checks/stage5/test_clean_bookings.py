@@ -23,6 +23,8 @@ def test_amount_is_a_number():
     amounts = clean()["amount_vnd"]
     if not pd.api.types.is_numeric_dtype(amounts):
         pytest.fail(f"amount_vnd has type {amounts.dtype}: remove the commas, then use pd.to_numeric")
+    if not pd.api.types.is_integer_dtype(amounts):
+        pytest.fail(f"amount_vnd has type {amounts.dtype}, not a whole number type: remove the commas before pd.to_numeric")
     check("the sum of amount_vnd", int(amounts.sum()), 1_845_210_000)
 
 

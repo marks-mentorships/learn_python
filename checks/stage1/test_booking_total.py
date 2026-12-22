@@ -1,7 +1,7 @@
 from checks.helpers import check, load_with
 
 INPUTS = {"price_per_night": 850_000, "nights": 17, "cleaning_fee": 150_000}
-OTHER = {"price_per_night": 500_000, "nights": 7, "cleaning_fee": 90_000}
+OTHER = {"price_per_night": 500_000, "nights": 7, "cleaning_fee": 90_009}
 
 
 def results(inputs):
@@ -25,4 +25,4 @@ def test_weeks_and_nights():
 def test_other_inputs():
     values = results(OTHER)
     got = tuple(values[name] for name in ("total", "deposit", "full_weeks", "extra_nights"))
-    check("(total, deposit, full_weeks, extra_nights) for 7 nights at 500000 plus 90000", got, (3_590_000, 1_077_000, 1, 0))
+    check("(total, deposit, full_weeks, extra_nights) for 7 nights at 500000 plus 90009", got, (3_590_009, 1_077_003, 1, 0))

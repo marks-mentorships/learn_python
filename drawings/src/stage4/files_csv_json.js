@@ -14,10 +14,10 @@ text('3 has no quotes: a number',1520,545,42,'middle',GREY);
 arrow([[480,580],[500,660],[480,735]]); text('csv.DictReader',520,670,40,'start');
 arrow([[1520,580],[1540,660],[1520,735]]); text('json.load',1560,670,40,'start');
 
-highlight(285,882,70,75);
+highlight(292,882,46,75);
 rect(80,760,800,230); rect(1120,760,800,230);
 lines(["{'booking_id': 'B0001',"," 'nights': '3'}"],130,845,44,85);
 lines(["{'booking_id': 'B0001',"," 'nights': 3}"],1170,845,44,85);
 text('a Python dictionary',480,1055,46); text('a Python dictionary',1520,1055,46);
-text('text, not a number',650,935,42,'middle',BLUE); arrow([[470,925],[420,935],[375,920]],{stroke:BLUE});
+text('text, not a number',665,935,42,'middle',BLUE); arrow([[470,925],[420,935],[375,920]],{stroke:BLUE});
 signature();

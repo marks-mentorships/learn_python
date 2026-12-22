@@ -8,7 +8,7 @@ from checks.helpers import DATA, check, load
 def db(tmp_path):
     path = str(tmp_path / "homestay.duckdb")
     with duckdb.connect(path) as con:
-        con.execute("CREATE TABLE bookings AS SELECT * FROM read_csv($path)", {"path": str(DATA / "bookings.csv")})
+        con.execute("CREATE TABLE bookings AS SELECT * FROM read_csv($path) ORDER BY booking_id DESC", {"path": str(DATA / "bookings.csv")})
     return path
 
 

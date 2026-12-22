@@ -119,6 +119,8 @@ When a line fails, Python stops and prints a **traceback**: a report of what wen
 1. The **last** line gives the kind of error and a reason.
 2. Go up to the nearest line that starts with `File`. It gives the file and the line number. Under it, Python shows the code and marks the spot with `^` or `~`.
 
+With packages such as pandas, the nearest `File` line can be inside the package. Its path contains `site-packages`. Keep going up to the first `File` line that names your own file.
+
 The three examples below are small files of their own. They are not part of the exercises.
 
 **NameError:** you used a name that does not exist. Often it is a typo.

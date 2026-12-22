@@ -2,7 +2,7 @@
 // out: images/stage6/duckdb_in_python/01_inside_your_script.png
 // Reader gets: DuckDB runs inside the script, reads a CSV file, a Parquet file or a DataFrame, and returns a list, a DataFrame or a file.
 frame(640,180,720,760,'editor','report.py');
-lines(['import duckdb','','duckdb.sql("SELECT ...")'],680,330,36,60);
+lines(['import duckdb','','duckdb.sql("SELECT ...")'],760,330,36,60);
 highlight(770,620,460,120);
 rect(730,540,540,300);
 text('duckdb',1000,700,90); text('a library, no server',1000,780,40);

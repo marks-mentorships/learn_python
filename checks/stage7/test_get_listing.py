@@ -30,13 +30,6 @@ def test_other_errors_are_raised(api, monkeypatch):
     pytest.fail("status 500 must raise requests.HTTPError: call response.raise_for_status()")
 
 
-def test_the_request_has_a_timeout(api, monkeypatch):
-    seen, real = [], requests.Session.request
-
-    def spy(self, method, url, **options):
-        seen.append(options.get("timeout"))
-        return real(self, method, url, **options)
-
-    monkeypatch.setattr(requests.Session, "request", spy)
+def test_the_request_has_a_timeout(api):
     load("stage7", "get_listing").get_listing(api.url, "L01")
-    check("the timeout of your request", seen, [10])
+    check("the timeout of your request", api.timeouts, {10})

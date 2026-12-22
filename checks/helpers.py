@@ -61,10 +61,21 @@ def last_error(run):
     return lines[-1] if lines else "no error text"
 
 
+def same(actual, expected):
+    """Equal, but 3.0 is not accepted for the whole number 3, also inside lists and dictionaries."""
+    if actual != expected:
+        return False
+    if isinstance(expected, dict):
+        return all(same(actual[key], expected[key]) for key in expected)
+    if isinstance(expected, (list, tuple)):
+        return all(map(same, actual, expected))
+    return isinstance(actual, float) == isinstance(expected, float)
+
+
 def check(what, actual, expected):
-    """Fail with one sentence when actual != expected."""
+    """Fail with one sentence when actual is not the same as expected."""
     __tracebackhide__ = True
     if actual is None and expected is not None:
         pytest.fail(f"{what} is None: set it, or `return` it from the function")
-    if actual != expected:
+    if not same(actual, expected):
         pytest.fail(f"{what}: expected {expected!r}, got {actual!r}")

@@ -54,6 +54,7 @@ print(len(rows), answer[&quot;total&quot;])
 <p>The last line above compares two numbers: the rows you collected and <code>total</code>. <code>99 99</code> means nothing is missing.</p>
 <h2>Some errors pass</h2>
 <p>A <strong>503</strong>, or a lost connection, may work a second later. A <strong>404</strong> or <strong>401</strong> gives the same answer every time, so trying again only wastes time.</p>
+<p>Real APIs have one 4xx that you may retry: <strong>429</strong>, &ldquo;too many requests&rdquo;. Wait, then ask again. The practice API never sends it, so the exercise leaves it out.</p>
 <p><code>/rate</code> fails twice each time the practice API starts, then works. Stop the server with <strong>Ctrl + C</strong>, start it again, and ask three times:</p>
 <pre><code class="language-python">import requests
 

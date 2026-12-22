@@ -125,7 +125,7 @@ with duckdb.connect() as con:
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Using <code>INSERT</code> in a load script.</strong> The second run adds every row again.</li>
-<li><strong>Using the connection after the <code>with</code> block.</strong> It is closed: <code>ConnectionException: Connection Error: Connection has already been closed</code>.</li>
+<li><strong>Using the connection after the <code>with</code> block.</strong> It is closed: <code>con.execute(...)</code> stops with <code>ConnectionException: Connection Error: Connection already closed!</code>.</li>
 <li><strong>Committing the <code>.duckdb</code> file to git.</strong> The script can build it again. Keep it in <code>workspace/</code>, or add it to <code>.gitignore</code>.</li>
 <li><strong>Keeping the file open in another DuckDB window while the script runs.</strong> The script gets <code>Could not set lock on file</code>.</li>
 </ul>

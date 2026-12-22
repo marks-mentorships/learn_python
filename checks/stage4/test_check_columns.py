@@ -12,7 +12,8 @@ def error_text(path, required):
 
 
 def test_missing_columns():
-    check("the error text", error_text(DATA / "listings.csv", ["status", "city", "nights"]), "missing columns: status, nights")
+    check("the error text", error_text(DATA / "listings.csv", ["status", "city", "nights", "guests", "amount_vnd"]),
+          "missing columns: status, nights, guests, amount_vnd")
 
 
 def test_no_rows(tmp_path):

@@ -109,5 +109,5 @@ questions:
       d: "400: page and per_page must be numbers"
     answer: b
     explanation: |
-      A 503 is a problem on the server that may pass. The 4xx answers say your request is wrong, so the same request gets the same answer.
+      A 503 is a problem on the server that may pass. These 4xx answers say your request is wrong, so the same request gets the same answer.
     related_item: retry_request

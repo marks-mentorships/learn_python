@@ -16,6 +16,7 @@ def run_tests(folder, old="", new=""):
     (folder / "refunds.py").write_text(code, encoding="utf-8")
     (folder / "test_refunds.py").write_text(path_of("stage8", "test_refunds").read_text(encoding="utf-8"), encoding="utf-8")
     env = {key: value for key, value in os.environ.items() if key not in ("PYTHONPATH", "PYTEST_ADDOPTS")}
+    env["PYTHONDONTWRITEBYTECODE"] = "1"  # a .pyc from a run in the same second would hide the broken version
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(folder), "test_refunds.py"]
     return subprocess.run(command, cwd=folder, env=env, capture_output=True, stdin=subprocess.DEVNULL, timeout=9).returncode
 

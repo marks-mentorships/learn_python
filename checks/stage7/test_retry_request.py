@@ -23,6 +23,11 @@ def test_works_on_the_third_try(api, waits):
     check("the number of requests", len(api.log), 3)
 
 
+def test_the_requests_have_a_timeout(api, waits):
+    get(f"{api.url}/health")
+    check("the timeout of your request", api.timeouts, {10})
+
+
 def test_each_wait_is_twice_as_long(api, waits):
     check("the answer of /rate", get(f"{api.url}/rate", pause=0.5), {"usd_vnd": 25400})
     check("the waits in seconds with pause=0.5", waits, [0.5, 1.0])

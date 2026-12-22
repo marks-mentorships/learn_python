@@ -5,7 +5,7 @@ text('raw_city  =  "  HANIO "',1000,100,60);
 const cells=[' ',' ','H','A','N','I','O',' '];
 cells.forEach((c,i)=>{const x=520+i*120;rect(x,160,120,130,c===' '?{fill:'#bbb',fillStyle:'hachure',hachureGap:16,fillWeight:1.5}:{});if(c!==' ')text(c,x+60,250,70);});
 text('the shaded cells are spaces',1000,350,42,'middle',GREY);
-highlight(1575,735,300,110);                      // the clean result
+highlight(1545,742,232,100);                      // the clean result
 const step=(x,name,out)=>{rect(x,470,480,150);text(name,x+240,560,name.length>12?34:52);arrow([[x+240,635],[x+244,680],[x+240,735]]);text(out,x+240,815,64);};
 step(100,'.strip()','"HANIO"');
 step(760,'.title()','"Hanio"');

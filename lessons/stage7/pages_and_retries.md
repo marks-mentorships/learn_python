@@ -60,6 +60,8 @@ The last line above compares two numbers: the rows you collected and `total`. `9
 
 A **503**, or a lost connection, may work a second later. A **404** or **401** gives the same answer every time, so trying again only wastes time.
 
+Real APIs have one 4xx that you may retry: **429**, "too many requests". Wait, then ask again. The practice API never sends it, so the exercise leaves it out.
+
 `/rate` fails twice each time the practice API starts, then works. Stop the server with **Ctrl + C**, start it again, and ask three times:
 
 ```python

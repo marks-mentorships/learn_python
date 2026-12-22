@@ -88,6 +88,7 @@ which python
 <li>The <strong>last</strong> line gives the kind of error and a reason.</li>
 <li>Go up to the nearest line that starts with <code>File</code>. It gives the file and the line number. Under it, Python shows the code and marks the spot with <code>^</code> or <code>~</code>.</li>
 </ol>
+<p>With packages such as pandas, the nearest <code>File</code> line can be inside the package. Its path contains <code>site-packages</code>. Keep going up to the first <code>File</code> line that names your own file.</p>
 <p>The three examples below are small files of their own. They are not part of the exercises.</p>
 <p><strong>NameError:</strong> you used a name that does not exist. Often it is a typo.</p>
 <pre><code class="language-python">price = 850000
