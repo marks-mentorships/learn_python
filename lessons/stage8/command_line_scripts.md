@@ -171,11 +171,11 @@ A nightly load deletes a month and inserts it again. If the insert fails after t
 ```python
 import duckdb
 
-new_prices = [("L01", 900000), ("L02", "not a number")]
+new_prices = [("L01", 1300000), ("L02", "not a number")]
 
 with duckdb.connect() as con:
     con.execute("CREATE TABLE prices (listing_id VARCHAR, price_vnd BIGINT)")
-    con.execute("INSERT INTO prices VALUES ('L01', 850000), ('L02', 600000)")
+    con.execute("INSERT INTO prices VALUES ('L01', 1220000), ('L02', 1650000)")
     try:
         con.begin()
         con.execute("DELETE FROM prices")
@@ -193,13 +193,13 @@ python workspace/prices.py
 
 ```text
 load failed: ConversionException
-[('L01', 850000), ('L02', 600000)]
+[('L01', 1220000), ('L02', 1650000)]
 ```
 
-The second row does not fit, so the old prices are still there. Change `"not a number"` to `650000` and run it again:
+The second row does not fit, so the old prices are still there. Change `"not a number"` to `1700000` and run it again:
 
 ```text
-[('L01', 900000), ('L02', 650000)]
+[('L01', 1300000), ('L02', 1700000)]
 ```
 
 If an error leaves the `with` block before `con.commit()`, DuckDB also drops the open transaction.

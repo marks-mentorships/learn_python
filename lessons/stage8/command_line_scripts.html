@@ -133,11 +133,11 @@ Hue: 5 listings
 <p><code>con.executemany</code> runs one statement once for each row in a list. Each <code>?</code> takes one value of the row. Save this as <code>workspace/prices.py</code>:</p>
 <pre><code class="language-python">import duckdb
 
-new_prices = [(&quot;L01&quot;, 900000), (&quot;L02&quot;, &quot;not a number&quot;)]
+new_prices = [(&quot;L01&quot;, 1300000), (&quot;L02&quot;, &quot;not a number&quot;)]
 
 with duckdb.connect() as con:
     con.execute(&quot;CREATE TABLE prices (listing_id VARCHAR, price_vnd BIGINT)&quot;)
-    con.execute(&quot;INSERT INTO prices VALUES ('L01', 850000), ('L02', 600000)&quot;)
+    con.execute(&quot;INSERT INTO prices VALUES ('L01', 1220000), ('L02', 1650000)&quot;)
     try:
         con.begin()
         con.execute(&quot;DELETE FROM prices&quot;)
@@ -151,10 +151,10 @@ with duckdb.connect() as con:
 <pre><code class="language-bash">python workspace/prices.py
 </code></pre>
 <pre><code class="language-text">load failed: ConversionException
-[('L01', 850000), ('L02', 600000)]
+[('L01', 1220000), ('L02', 1650000)]
 </code></pre>
-<p>The second row does not fit, so the old prices are still there. Change <code>"not a number"</code> to <code>650000</code> and run it again:</p>
-<pre><code class="language-text">[('L01', 900000), ('L02', 650000)]
+<p>The second row does not fit, so the old prices are still there. Change <code>"not a number"</code> to <code>1700000</code> and run it again:</p>
+<pre><code class="language-text">[('L01', 1300000), ('L02', 1700000)]
 </code></pre>
 <p>If an error leaves the <code>with</code> block before <code>con.commit()</code>, DuckDB also drops the open transaction.</p>
 <p>A real load replaces only one month. In DuckDB, <code>strftime(check_in, '%Y-%m')</code> turns the date 2026-03-09 into the text <code>2026-03</code>, so you can put it in <code>WHERE</code>.</p>

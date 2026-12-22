@@ -79,7 +79,7 @@ The course runs in one terminal tab. To use a key, type it and press **Enter**. 
 | `python-learn list` | Shows every item and your progress |
 | `python-learn quiz` | Asks the quiz questions |
 | `python-learn reset` | Asks first, then deletes your progress and puts every exercise file back |
-| `python-learn certificate` | Makes a certificate page when every exercise is done |
+| `python-learn certificate` | Makes a certificate page when every exercise is done and none is skipped |
 
 Stages 7 and 8 use a practice API that runs on your own computer. Open a third tab, go to the course folder, activate the environment as above, and run `python tools/stub_api.py`. Leave it running.
 
