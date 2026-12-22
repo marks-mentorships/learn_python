@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Keeping tables in a file</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Keeping tables in a file</h1>
+<h2>Memory or file</h2>
+<p><code>duckdb.sql(...)</code> works <strong>in memory</strong>: the tables are gone when the script ends. A <strong>database file</strong> keeps them. You open it with <code>duckdb.connect</code> and a path, and you get a <strong>connection</strong>, here called <code>con</code>.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import duckdb
+
+Path(&quot;workspace&quot;).mkdir(exist_ok=True)
+
+with duckdb.connect(&quot;workspace/demo.duckdb&quot;) as con:
+    con.execute(&quot;CREATE OR REPLACE TABLE listings AS SELECT * FROM 'data/listings.csv'&quot;)
+
+with duckdb.connect(&quot;workspace/demo.duckdb&quot;) as con:
+    print(con.sql(&quot;SELECT COUNT(*) FROM listings&quot;).fetchall())
+</code></pre>
+<pre><code class="language-text">[(24,)]
+</code></pre>
+<p>The first block creates the table. The second block opens the file again, and the table is still there. <code>duckdb.connect()</code> with no path gives a database in memory.</p>
+<p>Run the examples on this page from the course folder. <code>workspace/</code> is ignored by git.</p>
+<h2>Close the connection</h2>
+<p><code>with duckdb.connect(path) as con:</code> closes the connection when the indented block ends, also when an error stops the block.</p>
+<p>While one program has the file open for writing, a second program that opens it gets an error. The message is long. It starts like this:</p>
+<pre><code class="language-text">IOException: IO Error: Could not set lock on file
+</code></pre>
+<p>Close the other program, or wait for it to finish, then run your script again.</p>
+<h2>Run statements</h2>
+<p>Use <code>con.execute(sql)</code> for statements that change data. Values go in the second argument, a dictionary. The names match the <code>$name</code> places in the SQL.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import duckdb
+
+Path(&quot;workspace&quot;).mkdir(exist_ok=True)
+
+with duckdb.connect(&quot;workspace/demo.duckdb&quot;) as con:
+    con.execute(
+        &quot;CREATE OR REPLACE TABLE march AS SELECT * FROM read_csv($path) WHERE strftime(check_in, '%Y-%m') = $month&quot;,
+        {&quot;path&quot;: &quot;data/bookings.csv&quot;, &quot;month&quot;: &quot;2026-03&quot;},
+    )
+    print(con.execute(&quot;SELECT COUNT(*) FROM march&quot;).fetchall())
+</code></pre>
+<pre><code class="language-text">[(99,)]
+</code></pre>
+<p><code>read_csv($path)</code> reads the file whose name is in the parameter <code>path</code>.</p>
+<p>Finish every query with <code>.fetchall()</code> or <code>.df()</code>. If you take one row with <code>.fetchone()</code> and stop, the connection is still busy with that result. The next <code>con.sql(...)</code> then raises <code>ResourceInUseException</code>.</p>
+<h2>Scripts run twice</h2>
+<p>A load script runs again tomorrow, or after a failure. <code>INSERT</code> alone adds the same rows again. <code>CREATE OR REPLACE TABLE ... AS SELECT</code> builds the table new each time.</p>
+<p><img alt="The same load script run twice. With INSERT INTO the bookings table grows from 600 rows to 1200. With CREATE OR REPLACE TABLE it stays at 600 rows." src="../../images/stage6/database_files/01_run_twice.png" /></p>
+<pre><code class="language-python">import duckdb
+
+with duckdb.connect() as con:
+    con.execute(&quot;CREATE TABLE added AS SELECT * FROM 'data/bookings.csv' LIMIT 0&quot;)
+    for run in [1, 2]:
+        con.execute(&quot;INSERT INTO added SELECT * FROM 'data/bookings.csv'&quot;)
+        con.execute(&quot;CREATE OR REPLACE TABLE replaced AS SELECT * FROM 'data/bookings.csv'&quot;)
+        added = con.sql(&quot;SELECT COUNT(*) FROM added&quot;).fetchall()[0][0]
+        replaced = con.sql(&quot;SELECT COUNT(*) FROM replaced&quot;).fetchall()[0][0]
+        print(run, added, replaced)
+</code></pre>
+<pre><code class="language-text">1 600 600
+2 1200 600
+</code></pre>
+<p><code>LIMIT 0</code> makes an empty table with the right columns. A step that gives the same result however many times you run it is called <strong>idempotent</strong>.</p>
+<h2>Parquet</h2>
+<p><strong>Parquet</strong> is a file format for tables. It stores the data by column, compressed, together with the type of each column. A CSV file holds only text, so every reader has to guess the types.</p>
+<p><code>COPY (your query) TO 'file.parquet' (FORMAT parquet)</code> writes one. <code>FROM 'file.parquet'</code> reads it. The file name can be a parameter too.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import duckdb
+
+Path(&quot;workspace&quot;).mkdir(exist_ok=True)
+
+with duckdb.connect() as con:
+    con.execute(
+        &quot;&quot;&quot;
+        COPY (
+            SELECT booking_id, check_in, amount_vnd
+            FROM 'data/bookings.csv'
+            WHERE nights &gt;= $nights
+            ORDER BY booking_id
+        ) TO $out (FORMAT parquet)
+        &quot;&quot;&quot;,
+        {&quot;nights&quot;: 7, &quot;out&quot;: &quot;workspace/long.parquet&quot;},
+    )
+
+print(duckdb.sql(&quot;FROM 'workspace/long.parquet' LIMIT 3&quot;))
+</code></pre>
+<pre><code class="language-text">┌────────────┬────────────┬────────────┐
+│ booking_id │  check_in  │ amount_vnd │
+│  varchar   │    date    │   int64    │
+├────────────┼────────────┼────────────┤
+│ B0002      │ 2026-03-01 │   17700000 │
+│ B0006      │ 2026-06-26 │    9900000 │
+│ B0014      │ 2026-03-06 │    8200000 │
+└────────────┴────────────┴────────────┘
+</code></pre>
+<p><code>check_in</code> is still a date and <code>amount_vnd</code> is still a whole number. pandas, Spark and cloud warehouses read Parquet too. <code>read_parquet($out)</code> reads a file whose name is in a parameter.</p>
+<h2>Worked example</h2>
+<p>Load the listings into a table twice, then insert them once more. Watch the row count.</p>
+<pre><code class="language-python">import duckdb
+
+with duckdb.connect() as con:
+    for _ in range(2):
+        con.execute(&quot;CREATE OR REPLACE TABLE listings AS SELECT * FROM 'data/listings.csv'&quot;)
+    print(con.sql(&quot;SELECT COUNT(*) FROM listings&quot;).fetchall())
+    con.execute(&quot;INSERT INTO listings SELECT * FROM 'data/listings.csv'&quot;)
+    print(con.sql(&quot;SELECT COUNT(*) FROM listings&quot;).fetchall())
+</code></pre>
+<pre><code class="language-text">[(24,)]
+[(48,)]
+</code></pre>
+<p>Two runs of <code>CREATE OR REPLACE TABLE</code> leave 24 rows. One <code>INSERT</code> doubles them.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using <code>INSERT</code> in a load script.</strong> The second run adds every row again.</li>
+<li><strong>Using the connection after the <code>with</code> block.</strong> It is closed: <code>ConnectionException: Connection Error: Connection has already been closed</code>.</li>
+<li><strong>Committing the <code>.duckdb</code> file to git.</strong> The script can build it again. Keep it in <code>workspace/</code>, or add it to <code>.gitignore</code>.</li>
+<li><strong>Keeping the file open in another DuckDB window while the script runs.</strong> The script gets <code>Could not set lock on file</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

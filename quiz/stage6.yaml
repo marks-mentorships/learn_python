@@ -1,0 +1,113 @@
+topic: stage6
+questions:
+  - id: stage6_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What do you need before `duckdb.sql(\"SELECT 1\")` works in your script?"
+    options:
+      a: "A DuckDB server running on your machine"
+      b: "The library installed and imported"
+      c: "A user name and a password"
+      d: "A database file made in advance"
+    answer: b
+    explanation: |
+      DuckDB is a library that runs inside your program. `import duckdb` is enough: no server, no password, and no file unless you want to keep tables.
+    related_item: duckdb_in_python
+
+  - id: stage6_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A variable `guests` holds a pandas DataFrame. How does `duckdb.sql` count its rows?"
+    options:
+      a: "`SELECT COUNT(*) FROM guests`"
+      b: "`SELECT COUNT(*) FROM 'guests'`"
+      c: "`SELECT COUNT(*) FROM $guests`"
+      d: "`SELECT COUNT(*) FROM {guests}`"
+    answer: a
+    explanation: |
+      DuckDB reads a DataFrame by the name of the Python variable. Quotes make DuckDB look for a file, and `$` is for values, not for tables.
+    related_item: query_frame
+
+  - id: stage6_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A user types a city name. Why pass it in `params` instead of putting it into the SQL with an f-string?"
+    options:
+      a: "An f-string cannot hold text over several lines"
+      b: "`params` makes DuckDB skip the `WHERE` clause"
+      c: "The text can change the query"
+      d: "`params` turns the city name into capital letters"
+    answer: c
+    explanation: |
+      With an f-string the text becomes part of the SQL. A quote breaks the query, and `x' OR '1'='1` matches every row. This is SQL injection. A parameter is always treated as a value.
+    related_item: query_csv
+
+  - id: stage6_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`result = duckdb.sql(\"SELECT city FROM 'data/listings.csv'\")`. What does `result.fetchall()` give you?"
+    options:
+      a: "A pandas DataFrame with one column"
+      b: "A list of city names as plain text"
+      c: "A printed table and nothing else"
+      d: "A list with one tuple per row"
+    answer: d
+    explanation: |
+      `.fetchall()` returns a list of tuples, also when there is only one column: `[('Hanoi',), ...]`. `.df()` returns a DataFrame.
+    related_item: duckdb_in_python
+
+  - id: stage6_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A script creates a table with `duckdb.sql(\"CREATE TABLE t AS SELECT 1\")` and ends. You run a second script. Where is `t`?"
+    options:
+      a: "In a file in the course folder"
+      b: "Gone, it lived only in memory"
+      c: "In a hidden file in your home folder"
+      d: "In memory, until you restart the computer"
+    answer: b
+    explanation: |
+      `duckdb.sql` works in memory, and everything is gone when the script ends. Use `duckdb.connect("workspace/homestay.duckdb")` to keep tables in a file.
+    related_item: database_files
+
+  - id: stage6_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A CSV has 600 rows. A script runs `CREATE OR REPLACE TABLE bookings AS SELECT * FROM 'data/bookings.csv'`. You run the script twice. How many rows does the table have?"
+    options:
+      a: "600"
+      b: "1200"
+      c: "0"
+      d: "The second run fails"
+    answer: a
+    explanation: |
+      The second run replaces the table with a new one, so it holds 600 rows again. `INSERT` would have added the rows a second time.
+    related_item: load_table
+
+  - id: stage6_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `with duckdb.connect(path) as con:` close when the block ends?"
+    options:
+      a: "The Python script"
+      b: "The terminal window"
+      c: "The database connection"
+      d: "Every CSV file in the `data/` folder"
+    answer: c
+    explanation: |
+      The block closes the connection `con`, also when an error stops it. The script goes on with the next line, and the database file stays on disk.
+    related_item: load_table
+
+  - id: stage6_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Why export a table to Parquet and not to CSV?"
+    options:
+      a: "You can read and edit it in any text editor"
+      b: "It runs the query again each time you read it"
+      c: "It needs DuckDB, so no other tool can read it"
+      d: "It stores the type of each column"
+    answer: d
+    explanation: |
+      Parquet stores columns together with their types, so a date stays a date. A CSV holds only text. pandas, Spark and cloud warehouses also read Parquet.
+    related_item: export_parquet

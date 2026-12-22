@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SQL inside Python</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>SQL inside Python</h1>
+<h2>A database inside your script</h2>
+<p><strong>DuckDB</strong> is a database that runs inside your program. It is a <strong>library</strong>: code that you import, like pandas. There is no server to start and no password.</p>
+<pre><code class="language-python">import duckdb
+
+print(duckdb.sql(&quot;SELECT 2 + 3 AS total&quot;))
+</code></pre>
+<pre><code class="language-text">┌───────┐
+│ total │
+│ int32 │
+├───────┤
+│     5 │
+└───────┘
+</code></pre>
+<p><code>duckdb.sql(...)</code> takes SQL as text. <code>print</code> shows the result as a small table, with the type of each column under its name.</p>
+<p><img alt="A Python script report.py with DuckDB inside it. A CSV file, a Parquet file and a DataFrame go in. A list of tuples, a DataFrame and a new file come out." src="../../images/stage6/duckdb_in_python/01_inside_your_script.png" /></p>
+<p>To try the code on this page, save it in a file such as <code>workspace/try.py</code>. Run it from the course folder:</p>
+<pre><code class="language-bash">mkdir -p workspace
+python workspace/try.py
+</code></pre>
+<h2>Query a file</h2>
+<p>Put the path of a file, in single quotes, where a table name goes.</p>
+<pre><code class="language-python">import duckdb
+
+print(duckdb.sql(&quot;SELECT listing_id, city, price_vnd FROM 'data/listings.csv' LIMIT 3&quot;))
+</code></pre>
+<pre><code class="language-text">┌────────────┬─────────┬───────────┐
+│ listing_id │  city   │ price_vnd │
+│  varchar   │ varchar │   int64   │
+├────────────┼─────────┼───────────┤
+│ L01        │ Hanoi   │   1220000 │
+│ L02        │ Hoi An  │   1650000 │
+│ L03        │ Da Nang │    650000 │
+└────────────┴─────────┴───────────┘
+</code></pre>
+<p>You did not load the file first, and you did not name any types. DuckDB read the header and found the types by itself: <code>price_vnd</code> is a whole number (<code>int64</code>), <code>city</code> is text (<code>varchar</code>).</p>
+<p>The path starts at the folder where you run the command.</p>
+<h2>Query a DataFrame</h2>
+<p>DuckDB can also read a pandas DataFrame. Use the name of the Python variable as the table name.</p>
+<pre><code class="language-python">import duckdb
+import pandas as pd
+
+bookings = pd.read_csv(&quot;data/bookings.csv&quot;)
+result = duckdb.sql(&quot;SELECT status, COUNT(*) AS bookings FROM bookings GROUP BY status ORDER BY status&quot;)
+print(result)
+</code></pre>
+<pre><code class="language-text">┌───────────┬──────────┐
+│  status   │ bookings │
+│  varchar  │  int64   │
+├───────────┼──────────┤
+│ cancelled │       86 │
+│ confirmed │      453 │
+│ pending   │       61 │
+└───────────┴──────────┘
+</code></pre>
+<p><code>FROM bookings</code> means the variable <code>bookings</code>. Nothing is copied into a database first. Inside a function, a parameter name works the same way.</p>
+<h2>Get the result</h2>
+<p>Printing is good for looking. To use the values in code, ask for them.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.fetchall()</code></td>
+<td>a list of tuples, one tuple per row</td>
+</tr>
+<tr>
+<td><code>.df()</code></td>
+<td>a pandas DataFrame</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">import duckdb
+
+result = duckdb.sql(&quot;SELECT city, price_vnd FROM 'data/listings.csv' ORDER BY listing_id LIMIT 2&quot;)
+print(result.fetchall())
+print(result.df())
+print(result.fetchall()[0][0])
+</code></pre>
+<pre><code class="language-text">[('Hanoi', 1220000), ('Hoi An', 1650000)]
+     city  price_vnd
+0   Hanoi    1220000
+1  Hoi An    1650000
+Hanoi
+</code></pre>
+<p><code>fetchall()[0][0]</code> is the first column of the first row. Use it when a query returns one value.</p>
+<p>Many older guides call <code>.fetchone()</code> on the result of <code>duckdb.sql</code>. In DuckDB 2.0 that raises <code>AttributeError</code>. Use <code>.fetchall()[0]</code>.</p>
+<h2>Pass values with parameters</h2>
+<p>Often a value in the query comes from a variable. Write <code>$name</code> in the SQL and give the value in <code>params</code>.</p>
+<pre><code class="language-python">import duckdb
+
+city = &quot;O'Hara&quot;
+sql = &quot;SELECT COUNT(*) FROM 'data/listings.csv' WHERE city = $city&quot;
+print(duckdb.sql(sql, params={&quot;city&quot;: city}).fetchall())
+</code></pre>
+<pre><code class="language-text">[(0,)]
+</code></pre>
+<p><code>$city</code> has no quotes around it. DuckDB receives the query and the value separately, so the value is always treated as a value. No listing is in a city called <code>O'Hara</code>, so the count is 0.</p>
+<p>Do not build the query with an f-string. With <code>city = "O'Hara"</code>, this query:</p>
+<pre><code class="language-python">sql = f&quot;SELECT COUNT(*) FROM 'data/listings.csv' WHERE city = '{city}'&quot;
+</code></pre>
+<p>fails with <code>ParserException: Parser Error: unterminated string literal</code>. The quote inside the name ends the SQL text too early.</p>
+<p>It can be worse than an error. Here the value was typed by a stranger:</p>
+<pre><code class="language-python">import duckdb
+
+city = &quot;x' OR '1'='1&quot;
+sql = f&quot;SELECT COUNT(*) FROM 'data/listings.csv' WHERE city = '{city}'&quot;
+print(duckdb.sql(sql).fetchall())
+
+sql = &quot;SELECT COUNT(*) FROM 'data/listings.csv' WHERE city = $city&quot;
+print(duckdb.sql(sql, params={&quot;city&quot;: city}).fetchall())
+</code></pre>
+<pre><code class="language-text">[(24,)]
+[(0,)]
+</code></pre>
+<p>The f-string turned the value into SQL, and the query counted all 24 listings. With a parameter it counted none. Text that changes your query like this is called <strong>SQL injection</strong>.</p>
+<h2>Types on the way back</h2>
+<p><code>SUM</code> of whole numbers does not stay a normal whole number in DuckDB. In <code>.df()</code> it arrives as <code>float64</code>, a number with a decimal point. Add <code>::BIGINT</code> to keep whole numbers.</p>
+<pre><code class="language-python">import duckdb
+
+for total in [&quot;SUM(amount_vnd)&quot;, &quot;SUM(amount_vnd)::BIGINT&quot;]:
+    df = duckdb.sql(f&quot;SELECT {total} AS revenue_vnd FROM 'data/bookings.csv'&quot;).df()
+    print(df[&quot;revenue_vnd&quot;].dtype, df[&quot;revenue_vnd&quot;][0])
+</code></pre>
+<pre><code class="language-text">float64 1911200000.0
+int64 1911200000
+</code></pre>
+<p>This f-string is safe: the text in the braces is written in your own code, not typed by a user. A parameter can only stand for a value, not for a piece of SQL.</p>
+<h2>SQL or pandas?</h2>
+<p>Use SQL for joins and totals. Use pandas for steps that need Python. Mixing them in one script is normal: a DataFrame goes into a query, and <code>.df()</code> brings the result back.</p>
+<h2>Worked example</h2>
+<p>How many listings in each city cost more than 1,000,000 VND a night? Run this from the course folder.</p>
+<pre><code class="language-python">import duckdb
+
+sql = &quot;&quot;&quot;
+    SELECT city, COUNT(*) AS listings
+    FROM 'data/listings.csv'
+    WHERE price_vnd &gt; $price
+    GROUP BY city
+    ORDER BY listings DESC, city
+&quot;&quot;&quot;
+result = duckdb.sql(sql, params={&quot;price&quot;: 1_000_000})
+print(result.fetchall())
+print(result.df())
+</code></pre>
+<pre><code class="language-text">[('Da Nang', 2), ('Hanoi', 2), ('Hoi An', 2), ('Sa Pa', 2), ('Hue', 1)]
+      city  listings
+0  Da Nang         2
+1    Hanoi         2
+2   Hoi An         2
+3    Sa Pa         2
+4      Hue         1
+</code></pre>
+<p>The triple quotes let the SQL run over several lines. <code>$price</code> gets the value <code>1_000_000</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Quotes around a parameter.</strong> <code>'$city'</code> is the text <code>$city</code>, not a parameter. With <code>params</code>, DuckDB raises <code>Parameter/argument count mismatch</code>.</li>
+<li><strong>Calling <code>.fetchone()</code> on <code>duckdb.sql(...)</code>.</strong> It raises <code>AttributeError</code>. Use <code>.fetchall()[0]</code>.</li>
+<li><strong>Building the query with an f-string from a value.</strong> Use <code>$name</code> and <code>params</code>.</li>
+<li><strong>Running from another folder.</strong> <code>'data/bookings.csv'</code> is then not found, and DuckDB raises <code>IOException: ... No files found</code>.</li>
+<li><strong>Dates that are still text.</strong> <code>pd.read_csv</code> without <code>parse_dates</code> keeps <code>check_in</code> as text, and <code>strftime</code> on it fails with <code>BinderException</code>. Add <code>parse_dates=["check_in"]</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
