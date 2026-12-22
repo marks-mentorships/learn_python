@@ -11,7 +11,7 @@ text('Hue: 5 listings',1320,225,46,'start');
 arrow([[1090,510],[1190,495],[1290,500]]);
 text('standard error (the log)',1320,450,42,'start',GREY);
 text('INFO:root:loaded 24 rows',1320,525,44,'start');
-highlight(1310,740,390,90);
+highlight(1305,740,430,90);
 arrow([[1090,630],[1170,760],[1290,800]],{stroke:BLUE});
 text('exit code 0 or 1',1320,805,52,'start');
 arrow([[1480,840],[1450,910],[1370,940]]);

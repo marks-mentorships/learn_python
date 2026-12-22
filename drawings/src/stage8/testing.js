@@ -3,7 +3,7 @@
 // Reader gets: the refund changes at 7 and 14 days, so test both sides of each edge.
 text('days before check-in',1000,110,60);
 const X=d=>150+(d-2)*100;            // day 2 to day 19
-highlight(X(6)-55,520,210,130); highlight(X(13)-55,520,210,130);
+highlight(X(13)-55,520,210,130);
 arrow([[120,560],[1000,562],[1890,560]]);
 [[7,'7'],[14,'14']].forEach(([d,l])=>line(X(d)-50,260,X(d)-50,610,{strokeWidth:4}));
 text('0%',(150+X(7))/2,360,90); text('50%',(X(7)+X(14))/2-50,360,90); text('100%',(X(14)+1850)/2,360,90);

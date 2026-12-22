@@ -54,9 +54,7 @@ Each dot is a test that passed. On WSL the second line starts with `platform lin
 
 For your exercise the command is `pytest exercises/stage8/test_refunds.py`.
 
-## A test must be able to fail
-
-A test that always passes checks nothing. Break the code on purpose: change `>= 7` to `> 7`, save, and run the tests again.
+Now break the code on purpose: change `>= 7` to `> 7`, save, and run the tests again.
 
 ```text
 ============================= test session starts ==============================
@@ -134,15 +132,21 @@ workspace/test_more.py ..                                                [100%]
 ============================== 2 passed in 0.02s ===============================
 ```
 
-Change `nights < 1` to `nights < 0` and run it again. Zero nights is now accepted, so no error comes:
+## Temporary files
+
+Look at `test_file_has_two_bookings`. A test with a parameter named `tmp_path` gets its own new, empty folder. pytest fills in the parameter for you. Write test files there, never into your real data.
+
+## A test must be able to fail
+
+A test that always passes checks nothing. So break the code on purpose and run the test again. If it still passes, it tests nothing.
+
+Try it on `test_more.py`. Change `nights < 1` to `nights < 0` and run it again. Zero nights is now accepted, so no error comes:
 
 ```text
 E       Failed: DID NOT RAISE ValueError
 ```
 
-## Temporary files
-
-Look at `test_file_has_two_bookings`. A test with a parameter named `tmp_path` gets its own new, empty folder. pytest fills in the parameter for you. Write test files there, never into your real data.
+Put `< 1` back.
 
 ## You know this already
 
