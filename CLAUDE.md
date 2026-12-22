@@ -140,8 +140,9 @@ rsync -a --delete --exclude .git --exclude .venv --exclude node_modules --exclud
 cp solutions/stageN/<id>.py "$COPY/exercises/stageN/<id>.py"
 PY="$PWD/.venv/bin/python"
 (cd "$COPY" && "$PY" -m pytest -q checks/stageN/test_<id>.py)      # the check
-(cd "$COPY" && "$PY" exercises/stageN/<id>.py)                     # what the learner sees
 ```
+
+That is enough for the check. To see what a learner sees when running the file, use the original in the copy and fill in its `TODO` parts from the solution. Many solutions leave out the original's imports and its `if __name__ == "__main__":` block, so running a solution can print nothing or stop with a `NameError`.
 
 A check fails when it needs more than 10 seconds. On a busy machine that can happen to right code: run it again alone before you change anything.
 
