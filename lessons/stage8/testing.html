@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tests with pytest</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Tests with pytest</h1>
+<p>You ran code and looked at the output. That works once. A <strong>test</strong> is code that checks your code, so you can check it again after every change.</p>
+<h2>A test is a function</h2>
+<p>A test is a function whose name starts with <code>test_</code>. It calls your code and uses <code>assert</code> to say what must be true. <code>assert</code> does nothing when the condition is true. When it is false, the test fails.</p>
+<p><strong>pytest</strong> is the tool that finds and runs tests. It looks for files named <code>test_*.py</code> (or <code>*_test.py</code>), and in them for functions whose names start with <code>test</code>.</p>
+<p>Make a folder for practice files and save this as <code>workspace/test_nights.py</code>:</p>
+<pre><code class="language-bash">mkdir -p workspace
+</code></pre>
+<pre><code class="language-python">def discount_percent(nights):
+    &quot;&quot;&quot;A stay of 7 nights or more gets 10% off.&quot;&quot;&quot;
+    if nights &gt;= 7:
+        return 10
+    return 0
+
+
+def test_short_stay_pays_full_price():
+    assert discount_percent(6) == 0
+
+
+def test_a_week_gets_the_discount():
+    assert discount_percent(7) == 10
+</code></pre>
+<p>Here the function and its tests are in one file. In a real project, the code is in one file and the tests import it.</p>
+<h2>Run it</h2>
+<pre><code class="language-bash">pytest workspace/test_nights.py
+</code></pre>
+<pre><code class="language-text">============================= test session starts ==============================
+platform darwin -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/an/learn_python
+configfile: pyproject.toml
+collected 2 items
+
+workspace/test_nights.py ..                                              [100%]
+
+============================== 2 passed in 0.03s ===============================
+</code></pre>
+<p>Each dot is a test that passed. On WSL the second line starts with <code>platform linux</code>.</p>
+<p>For your exercise the command is <code>pytest exercises/stage8/test_refunds.py</code>.</p>
+<h2>A test must be able to fail</h2>
+<p>A test that always passes checks nothing. Break the code on purpose: change <code>&gt;= 7</code> to <code>&gt; 7</code>, save, and run the tests again.</p>
+<pre><code class="language-text">============================= test session starts ==============================
+platform darwin -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/an/learn_python
+configfile: pyproject.toml
+collected 2 items
+
+workspace/test_nights.py .F                                              [100%]
+
+=================================== FAILURES ===================================
+________________________ test_a_week_gets_the_discount _________________________
+
+    def test_a_week_gets_the_discount():
+&gt;       assert discount_percent(7) == 10
+E       assert 0 == 10
+E        +  where 0 = discount_percent(7)
+
+workspace/test_nights.py:13: AssertionError
+=========================== short test summary info ============================
+FAILED workspace/test_nights.py::test_a_week_gets_the_discount - assert 0 == 10
+========================= 1 failed, 1 passed in 0.05s ==========================
+</code></pre>
+<p><code>F</code> is a failure. Read the lines that start with <code>E</code>: the function gave <code>0</code>, the test wanted <code>10</code>. The line with <code>&gt;</code> shows which <code>assert</code> failed. Put <code>&gt;=</code> back.</p>
+<h2>Choose good cases</h2>
+<p>A rule breaks at its <strong>edges</strong>, the values where the answer changes. Test:</p>
+<ul>
+<li>a normal value,</li>
+<li>both sides of every edge (6 and 7 nights above),</li>
+<li>bad input.</li>
+</ul>
+<p>A test with 30 nights would still pass with <code>&gt; 7</code>. It cannot see the mistake.</p>
+<p>The refund rule in your exercise has two edges. Each one needs a value on both sides.</p>
+<p><img alt="A number line of days before check-in. Below 7 days the refund is 0%, from 7 to 13 days it is 50%, from 14 days it is 100%. Test points sit on 6, 7, 13 and 14." src="../../images/stage8/testing/01_refund_edges.png" /></p>
+<h2>Expect an error</h2>
+<p>Sometimes the right behaviour is an error. <code>pytest.raises</code> passes only when the code inside the block raises that error. Save this as <code>workspace/test_more.py</code>:</p>
+<pre><code class="language-python">import pytest
+
+
+def stay_total(price_vnd, nights):
+    if nights &lt; 1:
+        raise ValueError(&quot;a stay has at least one night&quot;)
+    return price_vnd * nights
+
+
+def test_zero_nights_is_refused():
+    with pytest.raises(ValueError):
+        stay_total(850_000, 0)
+
+
+def test_file_has_two_bookings(tmp_path):
+    path = tmp_path / &quot;bookings.csv&quot;
+    path.write_text(&quot;booking_id,nights\nB0001,2\nB0002,3\n&quot;, encoding=&quot;utf-8&quot;)
+    assert len(path.read_text(encoding=&quot;utf-8&quot;).splitlines()) - 1 == 2
+</code></pre>
+<pre><code class="language-bash">pytest workspace/test_more.py
+</code></pre>
+<p>The last lines:</p>
+<pre><code class="language-text">workspace/test_more.py ..                                                [100%]
+
+============================== 2 passed in 0.02s ===============================
+</code></pre>
+<p>Change <code>nights &lt; 1</code> to <code>nights &lt; 0</code> and run it again. Zero nights is now accepted, so no error comes:</p>
+<pre><code class="language-text">E       Failed: DID NOT RAISE ValueError
+</code></pre>
+<h2>Temporary files</h2>
+<p>Look at <code>test_file_has_two_bookings</code>. A test with a parameter named <code>tmp_path</code> gets its own new, empty folder. pytest fills in the parameter for you. Write test files there, never into your real data.</p>
+<h2>You know this already</h2>
+<p>Each time you pressed <code>v</code> in this course, pytest ran tests like these on your work. Now you write them.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>A function name without <code>test</code>.</strong> pytest skips it without a warning. Check the number after <code>collected</code>.</li>
+<li><strong>A file name such as <code>check_refunds.py</code>.</strong> <code>pytest</code> on a folder does not find it.</li>
+<li><strong><code>print</code> instead of <code>assert</code>.</strong> A test that only prints passes even when the result is wrong.</li>
+<li><strong>Two calls inside one <code>pytest.raises</code> block.</strong> The block stops at the first error, so the second call never runs. Keep one call in it.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>A project of your own with uv</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>A project of your own with uv</h1>
+<p>The course came with its packages ready. Now you make a project of your own, with packages that install the same way on every computer.</p>
+<p>Run these commands <strong>outside</strong> the course folder, in a second tab:</p>
+<pre><code class="language-bash">deactivate
+cd ~
+</code></pre>
+<p><code>deactivate</code> turns the course environment off in this tab. Without it, uv warns that <code>VIRTUAL_ENV</code> does not match the new project.</p>
+<h2>A project folder</h2>
+<pre><code class="language-bash">uv init --no-package booking-report
+cd booking-report
+ls -a
+</code></pre>
+<pre><code class="language-text">Initialized project `booking-report` at `/Users/an/booking-report`
+.
+..
+.git
+.gitignore
+.python-version
+README.md
+main.py
+pyproject.toml
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>The project&rsquo;s name, its Python version and its packages</td>
+</tr>
+<tr>
+<td><code>main.py</code></td>
+<td>A first script</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>An empty page for notes</td>
+</tr>
+<tr>
+<td><code>.python-version</code></td>
+<td>The Python version that uv uses here</td>
+</tr>
+<tr>
+<td><code>.gitignore</code>, <code>.git</code></td>
+<td>uv also made a git repo</td>
+</tr>
+</tbody>
+</table>
+<p><code>--no-package</code> asks for a simple project with <code>main.py</code>. Without it, uv 0.13 makes a package with a <code>src/</code> folder, which one script does not need.</p>
+<pre><code class="language-bash">cat pyproject.toml
+</code></pre>
+<pre><code class="language-text">[project]
+name = &quot;booking-report&quot;
+version = &quot;0.1.0&quot;
+description = &quot;Add your description here&quot;
+readme = &quot;README.md&quot;
+requires-python = &quot;&gt;=3.14&quot;
+dependencies = []
+</code></pre>
+<p>uv chose a Python that it found on this computer. Your number may differ, for example <code>3.13</code>.</p>
+<h2>Add packages</h2>
+<p>A <strong>dependency</strong> is a package that your project needs.</p>
+<pre><code class="language-bash">uv add duckdb
+</code></pre>
+<pre><code class="language-text">Using CPython 3.14.7
+Creating virtual environment at: .venv
+Resolved 2 packages in 222ms
+Installed 1 package in 4ms
+ + duckdb==2.0.1
+</code></pre>
+<p>Some tools are only for the person who works on the code, such as pytest. <code>--dev</code> puts them in their own group.</p>
+<pre><code class="language-bash">uv add --dev pytest
+</code></pre>
+<pre><code class="language-text">Resolved 8 packages in 439ms
+Installed 5 packages in 20ms
+ + iniconfig==2.3.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+</code></pre>
+<p>The end of <code>pyproject.toml</code> now reads:</p>
+<pre><code class="language-toml">dependencies = [
+    &quot;duckdb&gt;=2.0.1&quot;,
+]
+
+[dependency-groups]
+dev = [
+    &quot;pytest&gt;=9.2.0&quot;,
+]
+</code></pre>
+<p><code>uv add</code> did three things. It wrote the package to <code>pyproject.toml</code>, it recorded exact versions in <code>uv.lock</code>, and it installed them in <code>.venv/</code>. Your version numbers may be newer.</p>
+<p><code>pyproject.toml</code> says which versions are <strong>allowed</strong>: 2.0.1 or newer. <code>uv.lock</code> says which version you <strong>got</strong>: exactly 2.0.1.</p>
+<p><img alt="pyproject.toml says duckdb 2.0.1 or newer. It points to uv.lock, which says duckdb is exactly 2.0.1. uv.lock points to the .venv folder on two laptops, and both have duckdb 2.0.1." src="../../images/stage8/uv_projects/01_lock_file.png" /></p>
+<pre><code class="language-bash">uv tree
+</code></pre>
+<pre><code class="language-text">Resolved 8 packages in 7ms
+booking-report v0.1.0
+├── duckdb v2.0.1
+└── pytest v9.2.0 (group: dev)
+    ├── iniconfig v2.3.1
+    ├── packaging v26.4
+    ├── pluggy v1.7.0
+    └── pygments v2.21.0
+</code></pre>
+<p>The indented packages are the ones that pytest needs itself.</p>
+<h2>Run</h2>
+<pre><code class="language-bash">uv run main.py
+</code></pre>
+<pre><code class="language-text">Hello from booking-report!
+</code></pre>
+<p>Before <code>uv run</code> starts your script, it makes sure that the environment has what the lock file lists. You do not activate anything. If you delete <code>.venv/</code>, the next <code>uv run</code> makes it again:</p>
+<pre><code class="language-text">Using CPython 3.14.7
+Creating virtual environment at: .venv
+Installed 6 packages in 11ms
+Hello from booking-report!
+</code></pre>
+<h2>What goes into git</h2>
+<pre><code class="language-bash">git add -A
+git ls-files
+</code></pre>
+<pre><code class="language-text">.gitignore
+.python-version
+README.md
+main.py
+pyproject.toml
+uv.lock
+</code></pre>
+<p><code>pyproject.toml</code>, <code>uv.lock</code> and <code>.python-version</code> go in. <code>.venv/</code> stays out: the <code>.gitignore</code> from <code>uv init</code> already lists it.</p>
+<h2>On another machine</h2>
+<p>A teammate clones your repo and runs one command in it:</p>
+<pre><code class="language-bash">uv sync
+</code></pre>
+<pre><code class="language-text">Using CPython 3.14.7
+Creating virtual environment at: .venv
+Resolved 8 packages in 5ms
+Installed 6 packages in 17ms
+ + duckdb==2.0.1
+ + iniconfig==2.3.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+</code></pre>
+<p>They get the same package versions as you.</p>
+<h2>You have done this already</h2>
+<p><code>uv sync</code> installed this course from its own <code>uv.lock</code>. That is why every learner has the same pandas.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running <code>uv init</code> inside another project.</strong> uv adds the new project to the outer <code>pyproject.toml</code>, and prints <code>Adding `inner` as member of workspace</code>. In the course folder this would change the course. Check with <code>pwd</code> first.</li>
+<li><strong>Editing <code>uv.lock</code> by hand.</strong> uv writes it. Use <code>uv add</code> and <code>uv remove</code>.</li>
+<li><strong>Using <code>uv pip install</code> in a project.</strong> It changes <code>.venv/</code> but not <code>pyproject.toml</code>, so nobody else gets the package. The next <code>uv sync</code> removes it.</li>
+</ul>
+<p>To go on with the course, run <code>cd ~/learn_python &amp;&amp; source .venv/bin/activate</code>.</p>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

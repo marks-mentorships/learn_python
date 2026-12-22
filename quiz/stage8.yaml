@@ -1,0 +1,114 @@
+topic: stage8
+questions:
+  - id: stage8_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You run `pytest` in a folder. Which file and function does it collect by default?"
+    options:
+      a: "`test_price.py` with `def test_total():`"
+      b: "`price_test_cases.py` with `def test_total():`"
+      c: "`test_price.py` with `def check_total():`"
+      d: "`price.py` with `def test_total():`"
+    answer: a
+    explanation: |
+      By default pytest reads files named `test_*.py` or `*_test.py`, and runs the functions whose names start with `test`.
+    related_item: testing
+
+  - id: stage8_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: |
+      `discount_percent(7)` returns `0`. What does pytest show for `assert discount_percent(7) == 10`?
+    options:
+      a: "Nothing, and the test counts as passed"
+      b: "`E assert 0 == 10`, and the test fails"
+      c: "A warning, and the test is skipped"
+      d: "`0`, and pytest stops all other tests"
+    answer: b
+    explanation: |
+      A false `assert` fails the test. pytest shows both values on lines that start with `E`, then goes on with the other tests.
+    related_item: testing
+
+  - id: stage8_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A guest gets everything back from 14 days before check-in. Why test 13 and 14 days, not only 30?"
+    options:
+      a: "pytest needs two or more values per function"
+      b: "Small numbers make the tests run much faster"
+      c: "A wrong `>` or `>=` shows only at the edge"
+      d: "30 days is not a valid input for the rule"
+    answer: c
+    explanation: |
+      With 30 days, `> 14` and `>= 14` give the same answer. Only day 14 tells them apart.
+    related_item: test_refunds
+
+  - id: stage8_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "When does a test with `with pytest.raises(ValueError):` pass?"
+    options:
+      a: "When the block finishes without any error"
+      b: "When the block raises any error at all"
+      c: "When the block returns the text `ValueError`"
+      d: "When the block raises a `ValueError`"
+    answer: d
+    explanation: |
+      The test expects that error. No error fails the test, and a different kind of error fails it too.
+    related_item: test_refunds
+
+  - id: stage8_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Where does `uv add --dev pytest` write pytest in `pyproject.toml`?"
+    options:
+      a: "Under `dependencies`, with the other packages"
+      b: "In the `dev` group under `[dependency-groups]`"
+      c: "Under `requires-python`, as a version rule"
+      d: "Nowhere, it only installs it into `.venv/`"
+    answer: b
+    explanation: |
+      `dependencies` holds what the script needs to run. The `dev` group holds tools for the people who work on the code.
+    related_item: uv_project
+
+  - id: stage8_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is `uv.lock` for?"
+    options:
+      a: "It stops two people from editing the project"
+      b: "It holds the packages, ready to be copied"
+      c: "It records the exact package versions"
+      d: "It stores your password for the package site"
+    answer: c
+    explanation: |
+      Anyone who runs `uv sync` with the same lock file gets the same versions. The packages themselves are in `.venv/`.
+    related_item: uv_projects
+
+  - id: stage8_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You deleted `.venv/`. What happens when you run `uv run main.py`?"
+    options:
+      a: "It fails until you activate a new environment"
+      b: "It runs with the system Python and no packages"
+      c: "It asks you to run `uv add` for each package"
+      d: "It makes `.venv/` again, then runs the script"
+    answer: d
+    explanation: |
+      Before it starts your script, `uv run` makes sure the environment has what the lock file lists.
+    related_item: uv_projects
+
+  - id: stage8_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A nightly script ends with exit code 0. What does the scheduler take that to mean?"
+    options:
+      a: "The run worked"
+      b: "The run failed and must start again"
+      c: "The script loaded zero rows"
+      d: "The script is still running"
+    answer: a
+    explanation: |
+      0 means success and any other number means failure. It says nothing about the number of rows, so a script must return 1 itself when something is wrong.
+    related_item: command_line_scripts

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Scripts for the command line</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Scripts for the command line</h1>
+<p>A script that runs at night has nobody watching. It must take its input from the command, report problems, and tell the caller whether it worked.</p>
+<h2>Arguments</h2>
+<p>The words after the file name are <strong>arguments</strong>. The standard module <code>argparse</code> reads them.</p>
+<ul>
+<li><code>parser.add_argument("csv_path")</code> adds a required argument. You give only its value.</li>
+<li><code>parser.add_argument("--month", required=True)</code> adds a named one. You give the name and the value.</li>
+</ul>
+<h2>A <code>main</code> function</h2>
+<p>Put the work in <code>def main(argv=None):</code> and call <code>parser.parse_args(argv)</code>. With <code>argv=None</code>, argparse reads the command line. With a list, it reads the list, so a test can call <code>main</code> directly.</p>
+<p>Save this as <code>workspace/args_demo.py</code> and run it:</p>
+<pre><code class="language-python">import argparse
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;csv_path&quot;)
+    parser.add_argument(&quot;--month&quot;, required=True)
+    args = parser.parse_args(argv)
+    print(args.csv_path, args.month)
+    return 0
+
+
+print(main([&quot;data/bookings.csv&quot;, &quot;--month&quot;, &quot;2026-03&quot;]))
+</code></pre>
+<pre><code class="language-bash">python workspace/args_demo.py
+</code></pre>
+<pre><code class="language-text">data/bookings.csv 2026-03
+0
+</code></pre>
+<h2>A whole script</h2>
+<p>Save this as <code>workspace/rooms.py</code>. The next sections use it.</p>
+<pre><code class="language-python">import argparse
+import csv
+import logging
+import sys
+
+
+def main(argv=None):
+    &quot;&quot;&quot;Print how many listings one city has. Return 0, or 1 for an unknown city.&quot;&quot;&quot;
+    parser = argparse.ArgumentParser(description=&quot;Count the listings in a city.&quot;)
+    parser.add_argument(&quot;csv_path&quot;)
+    parser.add_argument(&quot;--city&quot;, required=True)
+    args = parser.parse_args(argv)
+
+    with open(args.csv_path, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+        rows = list(csv.DictReader(f))
+    logging.info(&quot;loaded %s rows&quot;, len(rows))
+
+    count = sum(1 for row in rows if row[&quot;city&quot;] == args.city)
+    if count == 0:
+        logging.error(&quot;no listings in %s&quot;, args.city)
+        return 1
+    print(f&quot;{args.city}: {count} listings&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    logging.basicConfig(level=logging.INFO)
+    sys.exit(main())
+</code></pre>
+<p>You get <code>--help</code> without writing it:</p>
+<pre><code class="language-bash">python workspace/rooms.py --help
+</code></pre>
+<pre><code class="language-text">usage: rooms.py [-h] --city CITY csv_path
+
+Count the listings in a city.
+
+positional arguments:
+  csv_path
+
+options:
+  -h, --help   show this help message and exit
+  --city CITY
+</code></pre>
+<h2>Exit codes</h2>
+<p>Every command ends with a number, its <strong>exit code</strong>. 0 means it worked. Anything else means it failed. <code>sys.exit(main())</code> uses what <code>main</code> returns as the exit code. <code>echo $?</code> shows the code of the last command, so run it right after.</p>
+<pre><code class="language-bash">python workspace/rooms.py data/listings.csv --city Hue
+echo $?
+</code></pre>
+<pre><code class="language-text">INFO:root:loaded 24 rows
+Hue: 5 listings
+0
+</code></pre>
+<pre><code class="language-bash">python workspace/rooms.py data/listings.csv --city Paris
+echo $?
+</code></pre>
+<pre><code class="language-text">INFO:root:loaded 24 rows
+ERROR:root:no listings in Paris
+1
+</code></pre>
+<p>When a required argument is missing, argparse stops the script itself, with code 2:</p>
+<pre><code class="language-bash">python workspace/rooms.py data/listings.csv
+echo $?
+</code></pre>
+<pre><code class="language-text">usage: rooms.py [-h] --city CITY csv_path
+rooms.py: error: the following arguments are required: --city
+2
+</code></pre>
+<p>A scheduler such as Airflow reads this number to decide whether the task failed.</p>
+<h2>Two streams</h2>
+<p>A program has two outputs. <strong>Standard output</strong> is for the result: <code>print</code> writes there. <strong>Standard error</strong> is for messages: <code>logging</code> writes there. Both show on the screen, but <code>&gt;</code> sends only standard output to a file:</p>
+<pre><code class="language-bash">python workspace/rooms.py data/listings.csv --city Hue &gt; workspace/result.txt
+cat workspace/result.txt
+</code></pre>
+<pre><code class="language-text">INFO:root:loaded 24 rows
+Hue: 5 listings
+</code></pre>
+<p>The first line appeared on the screen when the script ran. The second is all that <code>result.txt</code> holds.</p>
+<p><img alt="A script as a box. The arguments go in on the left. Three things come out on the right: the result on standard output, the log on standard error, and the exit code 0 or 1, which goes to a clock labelled scheduler." src="../../images/stage8/command_line_scripts/01_three_outputs.png" /></p>
+<h2>Logging</h2>
+<p>Call <code>logging.basicConfig(level=logging.INFO)</code> once, where the script starts. Then:</p>
+<ul>
+<li><code>logging.info("loaded %s rows", len(rows))</code> for what happened.</li>
+<li><code>logging.error("no listings in %s", args.city)</code> for what went wrong.</li>
+</ul>
+<p><code>%s</code> is a slot. The value after the text fills it.</p>
+<h2>All or nothing</h2>
+<p>A nightly load deletes a month and inserts it again. If the insert fails after the delete, the month is gone. A <strong>transaction</strong> is a group of statements that all happen or none do: <code>con.begin()</code>, the statements, then <code>con.commit()</code>. <code>con.rollback()</code> undoes them.</p>
+<p><code>con.executemany</code> runs one statement once for each row in a list. Each <code>?</code> takes one value of the row. Save this as <code>workspace/prices.py</code>:</p>
+<pre><code class="language-python">import duckdb
+
+new_prices = [(&quot;L01&quot;, 900000), (&quot;L02&quot;, &quot;not a number&quot;)]
+
+with duckdb.connect() as con:
+    con.execute(&quot;CREATE TABLE prices (listing_id VARCHAR, price_vnd BIGINT)&quot;)
+    con.execute(&quot;INSERT INTO prices VALUES ('L01', 850000), ('L02', 600000)&quot;)
+    try:
+        con.begin()
+        con.execute(&quot;DELETE FROM prices&quot;)
+        con.executemany(&quot;INSERT INTO prices VALUES (?, ?)&quot;, new_prices)
+        con.commit()
+    except duckdb.Error as error:
+        con.rollback()
+        print(&quot;load failed:&quot;, type(error).__name__)
+    print(con.execute(&quot;SELECT * FROM prices ORDER BY listing_id&quot;).fetchall())
+</code></pre>
+<pre><code class="language-bash">python workspace/prices.py
+</code></pre>
+<pre><code class="language-text">load failed: ConversionException
+[('L01', 850000), ('L02', 600000)]
+</code></pre>
+<p>The second row does not fit, so the old prices are still there. Change <code>"not a number"</code> to <code>650000</code> and run it again:</p>
+<pre><code class="language-text">[('L01', 900000), ('L02', 650000)]
+</code></pre>
+<p>If an error leaves the <code>with</code> block before <code>con.commit()</code>, DuckDB also drops the open transaction.</p>
+<p>A real load replaces only one month. In DuckDB, <code>strftime(check_in, '%Y-%m')</code> turns the date 2026-03-09 into the text <code>2026-03</code>, so you can put it in <code>WHERE</code>.</p>
+<h2>Where next</h2>
+<p>The last exercise joins it all: an API, a check, a transaction and a script. It is a small version of what a data engineer builds with dlt, dbt and Airflow.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>required=True</code>.</strong> A <code>--month</code> that is left out is then <code>None</code>.</li>
+<li><strong>Printing error messages.</strong> They end up in the result file. Use <code>logging.error</code>.</li>
+<li><strong>Logging an error and returning 0.</strong> The scheduler thinks it worked.</li>
+<li><strong><code>logging.info</code> shows nothing.</strong> Without <code>basicConfig(level=logging.INFO)</code>, only warnings and errors show.</li>
+<li><strong><code>executemany</code> with an empty list.</strong> DuckDB 2.0 raises an error. Check for no rows first.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
