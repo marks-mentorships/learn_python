@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lists and dictionaries</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Lists and dictionaries</h1>
+<p>So far one name held one value. Real data has many values: 600 booking ids, or all the columns of one booking. Python has two containers for this. A <strong>list</strong> holds values in order. A <strong>dictionary</strong> holds values with names.</p>
+<h2>Lists</h2>
+<p>Write a list with square brackets and commas. <code>len()</code> counts the items.</p>
+<pre><code class="language-python">ids = [&quot;B0001&quot;, &quot;B0002&quot;]
+print(len(ids), ids[0], ids[-1])
+</code></pre>
+<pre><code class="language-text">2 B0001 B0002
+</code></pre>
+<p>The number in the brackets is the <strong>index</strong>, the position of an item. It starts at 0. A negative index counts from the end, so <code>ids[-1]</code> is the last item.</p>
+<p><code>append</code> adds one item to the end of the list:</p>
+<pre><code class="language-python">ids.append(&quot;B0003&quot;)
+ids.append(&quot;B0004&quot;)
+print(ids)
+</code></pre>
+<pre><code class="language-text">['B0001', 'B0002', 'B0003', 'B0004']
+</code></pre>
+<p>A <strong>slice</strong> gives a new list with part of the items. <code>ids[-3:]</code> starts at the third item from the end and goes to the end. <code>ids[:2]</code> starts at the beginning and stops before index 2.</p>
+<pre><code class="language-python">print(ids[-3:])
+print(ids[:2])
+</code></pre>
+<pre><code class="language-text">['B0002', 'B0003', 'B0004']
+['B0001', 'B0002']
+</code></pre>
+<h2>Dictionaries</h2>
+<p>Write a dictionary with curly brackets. Each entry is a <strong>key</strong> (the name), a colon and a <strong>value</strong>.</p>
+<pre><code class="language-python">booking = {&quot;city&quot;: &quot;Hue&quot;, &quot;nights&quot;: 2}
+print(booking[&quot;city&quot;])
+</code></pre>
+<pre><code class="language-text">Hue
+</code></pre>
+<p>The same form adds a new key or changes an old one:</p>
+<pre><code class="language-python">booking[&quot;status&quot;] = &quot;confirmed&quot;
+booking[&quot;nights&quot;] = 4
+print(booking)
+</code></pre>
+<pre><code class="language-text">{'city': 'Hue', 'nights': 4, 'status': 'confirmed'}
+</code></pre>
+<h2>Missing keys</h2>
+<p>Asking for a key that is not there stops the program:</p>
+<pre><code class="language-python">booking = {&quot;city&quot;: &quot;Hue&quot;}
+print(booking[&quot;note&quot;])
+</code></pre>
+<p>The last line of the error is:</p>
+<pre><code class="language-text">KeyError: 'note'
+</code></pre>
+<p><code>get</code> does not stop. It takes the key and a <strong>default</strong>, the value to give when the key is missing.</p>
+<pre><code class="language-python">print(booking.get(&quot;note&quot;, &quot;none&quot;))
+print(booking.get(&quot;city&quot;, &quot;none&quot;))
+</code></pre>
+<pre><code class="language-text">none
+Hue
+</code></pre>
+<h2>A table is a list of dictionaries</h2>
+<p>One row is one dictionary. The column names are the keys. The whole table is a list of those dictionaries. A CSV reader and an API give you data in this shape, and you use it in Stages 2 to 4.</p>
+<p><img alt="A bookings table with the columns booking_id, city and nights and three rows, next to the same rows written as a list of three dictionaries. The B0002 row and its dictionary are highlighted. An arrow joins the value 10 in the table to &quot;nights&quot;: 10 in the dictionary." src="../../images/stage2/lists_and_dicts/01_table_as_list.png" /></p>
+<p>In SQL you would write <code>SELECT city FROM bookings</code> to read a column. Here you pick a row by its index, then a value by its key.</p>
+<pre><code class="language-python">bookings = [
+    {&quot;booking_id&quot;: &quot;B0001&quot;, &quot;city&quot;: &quot;Hoi An&quot;, &quot;nights&quot;: 3},
+    {&quot;booking_id&quot;: &quot;B0002&quot;, &quot;city&quot;: &quot;Sa Pa&quot;, &quot;nights&quot;: 10},
+]
+print(len(bookings), bookings[-1][&quot;city&quot;])
+bookings[0][&quot;status&quot;] = &quot;confirmed&quot;
+print(bookings[0])
+print(bookings[1].get(&quot;status&quot;, &quot;unknown&quot;))
+</code></pre>
+<pre><code class="language-text">2 Sa Pa
+{'booking_id': 'B0001', 'city': 'Hoi An', 'nights': 3, 'status': 'confirmed'}
+unknown
+</code></pre>
+<p>Read <code>bookings[-1]["city"]</code> from left to right: the last row, then its city.</p>
+<h2>Two names, one list</h2>
+<p><code>b = a</code> does not copy a list. It gives the same list a second name.</p>
+<pre><code class="language-python">a = [&quot;B0001&quot;, &quot;B0002&quot;]
+b = a
+b.append(&quot;B0003&quot;)
+print(a)
+</code></pre>
+<pre><code class="language-text">['B0001', 'B0002', 'B0003']
+</code></pre>
+<p>Use <code>copy()</code> when you want a second list:</p>
+<pre><code class="language-python">c = a.copy()
+c.append(&quot;B0004&quot;)
+print(a)
+print(c)
+</code></pre>
+<pre><code class="language-text">['B0001', 'B0002', 'B0003']
+['B0001', 'B0002', 'B0003', 'B0004']
+</code></pre>
+<p>Dictionaries work the same way.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Writing <code>ids = ids.append(x)</code>.</strong> <code>append</code> changes the list and gives back <code>None</code>, so this sets <code>ids</code> to <code>None</code>. Write <code>ids.append(x)</code> on a line by itself.</li>
+<li><strong>Reading <code>ids[len(ids)]</code>.</strong> The indexes of a list with 2 items are 0 and 1. <code>ids[2]</code> stops with <code>IndexError: list index out of range</code>. The last item is <code>ids[-1]</code>.</li>
+<li><strong>Using <code>booking["note"]</code> for a key that only some rows have.</strong> Use <code>booking.get("note", "none")</code>.</li>
+<li><strong>Thinking <code>b = a</code> made a copy.</strong> Use <code>a.copy()</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

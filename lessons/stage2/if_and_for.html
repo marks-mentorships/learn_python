@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Decisions and loops</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Decisions and loops</h1>
+<p>A program often has to choose: is this booking confirmed? It also has to repeat: do this for every booking. <code>if</code> chooses and <code>for</code> repeats.</p>
+<h2>Decisions</h2>
+<p><code>if</code> runs some lines only when a condition is true. <code>elif</code> (short for &ldquo;else if&rdquo;) adds another condition. <code>else</code> covers everything that is left.</p>
+<pre><code class="language-python">amount = 900_000
+if amount &lt;= 0:
+    size = &quot;bad&quot;
+elif amount &lt; 1_000_000:
+    size = &quot;small&quot;
+elif amount &lt; 10_000_000:
+    size = &quot;medium&quot;
+else:
+    size = &quot;large&quot;
+print(amount, size)
+</code></pre>
+<pre><code class="language-text">900000 small
+</code></pre>
+<p>Python checks the conditions from top to bottom. It takes the <strong>first</strong> one that is true and skips the rest, so the order matters. <code>900_000</code> is also below <code>10_000_000</code>, but Python never gets to that line.</p>
+<p>The comparisons are <code>==</code>, <code>!=</code> (not equal), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>. Join them with <code>and</code>, <code>or</code> and <code>not</code>. SQL has the same three words.</p>
+<pre><code class="language-python">status = &quot;confirmed&quot;
+nights = 7
+if status == &quot;confirmed&quot; and nights &gt;= 7:
+    print(&quot;long confirmed stay&quot;)
+if status != &quot;cancelled&quot; or nights &gt; 30:
+    print(&quot;keep&quot;)
+if not status == &quot;pending&quot;:
+    print(&quot;not pending&quot;)
+</code></pre>
+<pre><code class="language-text">long confirmed stay
+keep
+not pending
+</code></pre>
+<h2>Indentation is the block</h2>
+<p>A line with <code>if</code>, <code>elif</code>, <code>else</code> or <code>for</code> ends with a colon. The lines under it that are <strong>indented</strong> by four spaces belong to it. They are its <strong>block</strong>. The first line that is not indented ends the block.</p>
+<pre><code class="language-python">for city in [&quot;Hue&quot;, &quot;Hanoi&quot;]:
+    print(&quot;city:&quot;, city)
+    print(&quot;  inside the loop&quot;)
+print(&quot;after the loop&quot;)
+</code></pre>
+<pre><code class="language-text">city: Hue
+  inside the loop
+city: Hanoi
+  inside the loop
+after the loop
+</code></pre>
+<h2>Loops</h2>
+<p><code>for city in ["Hue", "Hanoi"]:</code> runs the block once for each item. On each turn the name <code>city</code> holds the next item. With a list of dictionaries, <code>for booking in bookings:</code> gives you one row on each turn.</p>
+<h2>The running total</h2>
+<p>To add up values, set a total to 0 <strong>before</strong> the loop and add to it inside the loop. To count rows per group, keep a dictionary and use <code>get</code> with the default 0. This is <code>SUM</code> with <code>WHERE</code>, and <code>COUNT(*)</code> with <code>GROUP BY</code>, written out by hand.</p>
+<pre><code class="language-python">bookings = [
+    {&quot;city&quot;: &quot;Hue&quot;, &quot;nights&quot;: 3, &quot;status&quot;: &quot;confirmed&quot;},
+    {&quot;city&quot;: &quot;Hanoi&quot;, &quot;nights&quot;: 2, &quot;status&quot;: &quot;confirmed&quot;},
+    {&quot;city&quot;: &quot;Hue&quot;, &quot;nights&quot;: 7, &quot;status&quot;: &quot;cancelled&quot;},
+    {&quot;city&quot;: &quot;Hue&quot;, &quot;nights&quot;: 4, &quot;status&quot;: &quot;confirmed&quot;},
+]
+total = 0
+counts = {}
+for booking in bookings:
+    counts[booking[&quot;city&quot;]] = counts.get(booking[&quot;city&quot;], 0) + 1
+    if booking[&quot;status&quot;] == &quot;confirmed&quot;:
+        total = total + booking[&quot;nights&quot;]
+print(total, counts)
+</code></pre>
+<pre><code class="language-text">9 {'Hue': 3, 'Hanoi': 1}
+</code></pre>
+<p><code>counts.get(city, 0)</code> gives the count so far, or 0 the first time a city appears. Every booking is counted. Only confirmed ones add nights to <code>total</code>.</p>
+<p><img alt="Four bookings reach the check if status == &quot;confirmed&quot; one by one. Three pass and the total grows from 0 to 3, 5 and 9. The cancelled booking of 7 nights is turned away and the total stays 5." src="../../images/stage2/if_and_for/01_running_total.png" /></p>
+<h2>Count and leave</h2>
+<p><code>range(3)</code> gives the numbers 0, 1 and 2. Use it to repeat something a fixed number of times.</p>
+<pre><code class="language-python">for number in range(3):
+    print(number)
+</code></pre>
+<pre><code class="language-text">0
+1
+2
+</code></pre>
+<p><code>continue</code> skips to the next item. <code>break</code> ends the loop.</p>
+<pre><code class="language-python">for nights in [2, 0, 3, 99, 4]:
+    if nights == 0:
+        continue
+    if nights &gt; 30:
+        break
+    print(&quot;kept&quot;, nights)
+</code></pre>
+<pre><code class="language-text">kept 2
+kept 3
+</code></pre>
+<p>The 0 is skipped. The loop stops at 99, so the 4 is never read.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Writing <code>if status = "confirmed":</code>.</strong> A single <code>=</code> stores a value. To compare, use <code>==</code>. Python stops with <code>SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?</code></li>
+<li><strong>Forgetting to indent.</strong> Python stops with <code>IndentationError: expected an indented block after 'if' statement on line 1</code> (with your line number).</li>
+<li><strong>Setting <code>total = 0</code> inside the loop.</strong> The total starts again on every turn, so at the end it holds only the last value. With the four bookings above you get 4.</li>
+<li><strong>Checking the widest case first.</strong> If <code>amount &gt; 500_000</code> comes before <code>amount &gt; 1_000_000</code>, the second branch never runs.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

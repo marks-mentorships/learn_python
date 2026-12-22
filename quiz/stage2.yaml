@@ -1,0 +1,133 @@
+topic: stage2
+questions:
+  - id: stage2_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: 'A list has 5 items: `ids = ["B0001", "B0002", "B0003", "B0004", "B0005"]`. Which indexes are the first and the last item?'
+    options:
+      a: "0 and 4"
+      b: "1 and 5"
+      c: "0 and 5"
+      d: "1 and 4"
+    answer: a
+    explanation: |
+      Indexes start at 0, so 5 items have the indexes 0 to 4. `ids[5]` stops with `IndexError`. You can also write `ids[-1]` for the last item.
+    related_item: recent_ids
+
+  - id: stage2_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: 'What does `items[-3:]` give when `items = [10, 20, 30, 40, 50]`?'
+    options:
+      a: "`[10, 20]`"
+      b: "`[30, 40, 50]`"
+      c: "`[10, 20, 30, 40]`"
+      d: "`30`"
+    answer: b
+    explanation: |
+      The slice starts at the third item from the end and goes to the end. A slice gives a list. `items[-3]` without the colon gives the single value `30`.
+    related_item: recent_ids
+
+  - id: stage2_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: |
+      What does this print?
+
+          ids = ["B0001"]
+          ids = ids.append("B0002")
+          print(ids)
+    options:
+      a: "`['B0001', 'B0002']`"
+      b: "`['B0002']`"
+      c: "`None`"
+      d: "`['B0001']`"
+    answer: c
+    explanation: |
+      `append` changes the list and gives back `None`. The second line stores that `None` in `ids`. Write `ids.append("B0002")` on a line by itself.
+    related_item: recent_ids
+
+  - id: stage2_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: 'With `d = {"city": "Hue"}`, how do `d["x"]` and `d.get("x")` differ?'
+    options:
+      a: '`d["x"]` gives `None`, `d.get("x")` stops with `KeyError`'
+      b: 'Both of them stop the program with `KeyError`'
+      c: 'Both give `None`, and only `get` adds the key'
+      d: '`d["x"]` raises `KeyError`, `d.get("x")` gives `None`'
+    answer: d
+    explanation: |
+      Square brackets stop the program when the key is missing. `get` gives back `None`, or the default that you pass as a second value. Neither one adds the key.
+    related_item: booking_record
+
+  - id: stage2_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: |
+      What is `label` after this runs?
+
+          nights = 10
+          if nights > 2:
+              label = "standard"
+          elif nights > 6:
+              label = "long"
+          else:
+              label = "short"
+    options:
+      a: '`"standard"`'
+      b: '`"long"`'
+      c: '`"short"`'
+      d: "It has no value"
+    answer: a
+    explanation: |
+      Python takes the first branch that is true and skips the rest. `10 > 2` is true, so the `10 > 6` line is never checked. Put the narrow case first.
+    related_item: stay_label
+
+  - id: stage2_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "How does Python know which lines belong to a `for` loop?"
+    options:
+      a: "They sit between curly brackets after the colon"
+      b: "They are indented under the `for` line"
+      c: "They go on until the first empty line in the file"
+      d: "They end where you write the word `end`"
+    answer: b
+    explanation: |
+      The indented lines under `for ...:` are its block. The first line that is not indented is outside the loop and runs after it.
+    related_item: stay_label
+
+  - id: stage2_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: |
+      What does this print?
+
+          for nights in [3, 2, 4]:
+              total = 0
+              total = total + nights
+          print(total)
+    options:
+      a: "`9`"
+      b: "`0`"
+      c: "`4`"
+      d: "`3`"
+    answer: c
+    explanation: |
+      `total = 0` is inside the loop, so the total starts again on every turn. Only the last value, 4, is left. Set the total to 0 before the loop to get 9.
+    related_item: loop_totals
+
+  - id: stage2_08
+    difficulty: hard
+    type: multiple_choice
+    prompt: 'In `counts[city] = counts.get(city, 0) + 1`, what is the `0` for?'
+    options:
+      a: "It resets the count for this city before adding one"
+      b: "It is the index where counting starts in `counts`"
+      c: "It stops the loop when the count reaches zero"
+      d: "It is used the first time a city is seen"
+    answer: d
+    explanation: |
+      `get` gives the count so far. When the city is not a key yet, it gives the default `0`, so the first count is 1. Later turns use the stored number.
+    related_item: loop_totals
