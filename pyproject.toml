@@ -9,7 +9,7 @@ description = "Learn Python for data: an interactive terminal course."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.1",
+    "learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.2",
     "pandas==3.1.2",
     "duckdb==2.0.1",
     "requests==2.34.2",
