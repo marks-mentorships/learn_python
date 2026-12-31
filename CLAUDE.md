@@ -1,3 +1,7 @@
+@AGENTS.md
+
+Everything below is the authoring guide: it applies only when a maintainer asks you to change the course itself, not when you help a learner.
+
 # learn_python: authoring guide
 
 An interactive, rustlings-style CLI course (`python-learn`): Python for data work. It runs on **Mac** (zsh) and on **Windows through WSL** (Ubuntu, bash). Learners have finished [learn_terminal](https://github.com/marks-mentorships/learn_terminal) and [learn_git_github](https://github.com/marks-mentorships/learn_git_github), and know basic SQL. Do not teach `cd`, `git` or `SELECT` again; link back when needed.
