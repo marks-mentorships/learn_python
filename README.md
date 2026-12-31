@@ -83,6 +83,21 @@ The course runs in one terminal tab. To use a key, type it and press **Enter**. 
 
 Stages 7 and 8 use a practice API that runs on your own computer. Open a third tab, go to the course folder, activate the environment as above, and run `python tools/stub_api.py`. Leave it running.
 
+## Study with an AI tutor
+
+If you use an AI coding agent (Claude Code, Codex, Copilot, Cursor or Gemini CLI), the course has a tutor for it. Open the agent in the course folder and type:
+
+```
+tutor me
+```
+
+- The tutor asks a few questions to see what you already know. Then it teaches with one question at a time.
+- Say `I'm stuck` when an exercise does not pass. The tutor checks your file with the course's own check and helps you find the mistake. It does not hand you the solution.
+- Say `resume` next time. The tutor keeps your skill map in `tutor-state.md`, a private file that git ignores.
+- Say `just tell me` if you want the answer to one question anyway.
+
+You do not need an agent for the course. Everything works without one.
+
 ## Curriculum
 
 9 stages, 21 lessons and 37 exercises, with a short quiz after each stage (72 questions in all).
